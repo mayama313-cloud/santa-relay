@@ -1,0 +1,5 @@
+2026-12-22T10:25:17.196Z edge headless http://127.0.0.1:8787
+[1222/192517.222:ERROR:third_party\crashpad\crashpad\util\win\registration_protocol_win.cc:108] CreateFile: アクセスが拒否されました。 (0x5)
+[29820:35048:1222/192517.371:FATAL:mojo\public\cpp\platform\platform_channel.cc:187] Check failed: . : アクセスが拒否されました。 (0x5)
+[1222/192517.372:ERROR:third_party\crashpad\crashpad\client\crashpad_client_win.cc:159] crash server failed to launch
+Exit code 2147483651

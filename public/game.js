@@ -1,11 +1,13 @@
 ﻿import {draw} from './art.js'
 import {duration,goals,stage,rank,pick,failure,flight,fly,walk} from './rules.js'
+import {makeLetter,guests} from './letters.js'
 const $=id=>document.getElementById(id)
 const g={mode:'title',weather:1}
 let lang=localStorage.lang==='en'?'en':'ja',d
 let world=null,down=false,held=false,sound=true,audio,last=0,run,reason,logs={},notice='',noticeUntil=0
-const queue=JSON.parse(sessionStorage.pending||'[]')
-const save=()=>sessionStorage.pending=JSON.stringify(queue.filter(r=>r.token&&r.score>r.confirmed))
+const preview=Object.values(guests).find(name=>name.en.toLowerCase()===new URLSearchParams(location.search).get('preview'))
+const queue=preview?[]:JSON.parse(sessionStorage.pending||'[]')
+const save=()=>sessionStorage.pending=JSON.stringify(queue.filter(r=>r.token&&r.score>r.confirmed),['token','score','confirmed','error'])
 let busy=false,challenge
 const fmt=n=>n.toLocaleString('en-US')
 const tr=(key,args={})=>d[key].replace(/\{(\w+)\}/g,(_,k)=>args[k])
@@ -19,12 +21,16 @@ function chime(note){
  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(audio.currentTime+.37)
 }
 async function language(){
- d=await (await fetch(lang+'.json')).json()
+ const selected=lang
+ const strings=await (await fetch(selected+'.json')).json()
+ if(selected!==lang)return
+ d=strings
  document.documentElement.lang=lang
  $('lang').textContent=lang==='ja'?'English':'日本語'
  $('sound').title=d.sound
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=d[el.dataset.t])
  if(g.mode==='result')result()
+ if(g.mode==='letter')renderLetter()
  display()
 }
 $('lang').onclick=()=>{localStorage.lang=lang=lang==='ja'?'en':'ja';return language()}
@@ -39,21 +45,21 @@ async function request(path,body){
 function display(){
  const n=world?.n,s=stage(n),next=goals[s]
  $('year').textContent=world?.year||new Date().getFullYear()
- $('world').innerHTML=n==null?(world?d.hidden:d.loading):tr('count',{n:'<b>'+fmt(n)+'</b>'})
+ $('world').innerHTML=n==null?(world?d.hidden:d.loading):tr(n===1?'countOne':'count',{n:'<b>'+fmt(n)+'</b>'})
  $('stage').textContent=n==null?'':next?tr('stage',{s:s+1}):d.done
  $('goal').textContent=n==null||!next?'':tr('goal',{g:fmt(next)})
  $('left').textContent=n==null||!next?'':tr('left',{r:fmt(next-n)})
  $('bar').style.width=(n==null?0:next?n/next*100:100)+'%'
  $('connection').textContent=down?d.offline:world&&world.state!=='open'?d[world.state]:''
  $('refresh').hidden=!down
- $('share').disabled=n==null||down
+ $('copy').disabled=$('share').disabled=n==null||down
  status()
 }
 function status(){
  const pending=queue.find(r=>r.error&&r.score>r.confirmed)
  const err=pending?.error||run?.error
  $('retry').hidden=!pending||busy
- $('status').textContent=(run&&g.mode!=='title'?
+ $('status').textContent=preview?d.preview:(run&&run.started&&g.mode!=='title'?
  (run.practice?d.local:tr('online',{n:run.confirmed}))+' ':'')+
  (err?d[err]||d.network:busy||run?.starting?d.sending:'')
  $('sync').hidden=!$('status').textContent&&!down
@@ -84,7 +90,7 @@ function update(data){
  for(let i=stage(prev);i<stage(data.n);i++)celebrations.push(i)
  celebrate()
  }
- if(world.key&&!challenge){
+ if(!preview&&world.key&&!challenge){
  challenge=document.createElement('script')
  challenge.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
  challenge.onload=()=>turnstile.render('#proof',{sitekey:world.key,language:lang,callback:proof=>challenge.proof=proof})
@@ -130,29 +136,65 @@ async function register(r){
 }
 function screen(mode){
  g.mode=mode
- for(const id of ['title','launch','play','result'])$(id).hidden=id==='play'?!playing():id==='launch'?mode!=='title':id!==mode
+ for(const id of ['title','launch','letter','play','result'])$(id).hidden=id==='play'?!playing():id==='launch'?mode!=='title':id!==mode
  document.body.classList.toggle('playing',playing())
+ document.body.classList.toggle('reading',mode==='letter')
  held=false;status()
 }
+const gifts=[$('gift1'),$('gift2'),$('gift3')]
+function renderLetter(){
+ const {country,age,name,wish,options}=run.letter
+ $('sender').textContent=tr('sender',{country:country[lang],age})
+ $('signature').textContent=tr('signature',{name:name[lang]})
+ $('wish').textContent=tr('wish',{gift:wish[lang]})
+ gifts.forEach((button,i)=>button.textContent=options[i][lang])
+}
+function nextLetter(){
+ run.letter=makeLetter(preview)
+ $('openGifts').hidden=false
+ $('gifts').hidden=true
+ $('remaining').textContent=run.started?$('time').textContent:''
+ renderLetter()
+ screen('letter')
+}
+$('openGifts').onclick=()=>{
+ $('openGifts').hidden=true
+ $('gifts').hidden=false
+ gifts[0].focus()
+}
+gifts.forEach((button,i)=>button.onclick=()=>{
+ if(g.mode!=='letter'||$('gifts').hidden)return
+ const now=performance.now()
+ if(run.started&&now>=g.end)return finish(null)
+ if(run.letter.options[i]!==run.letter.wish)return finish(4)
+ if(!run.started){
+  run.started=true
+  g.end=now+duration*1000
+  if(!preview){run.starting=true;register(run)}
+ }
+ last=now
+ flight(g);screen('fly');chime(659)
+})
 function start(){
- if(playing())return
+ if(playing()||g.mode==='letter')return
  for(let i=queue.length-1;i>=0;i--){
  const r=queue[i]
  if(!r.token||r.confirmed===r.score)queue.splice(i,1)
  }
  audio??=new AudioContext();audio.resume()
- run={score:0,confirmed:0,starting:true}
- register(run)
- g.weather=pick(6);g.item=-1;g.end=performance.now()+duration*1000
- reason=null;notice='';last=performance.now()
- flight(g);screen('fly');chime(659)
+ run={score:0,confirmed:0}
+ g.weather=pick(6);g.item=-1
+ reason=null;notice=''
+ nextLetter()
 }
 $('start').onclick=$('again').onclick=start
 $('home').onclick=()=>{run=null;g.weather=1;screen('title');refresh()}
 function result(){
  const i=rank(run.score)
+ $('copy').textContent=d.copy
+ $('draft').hidden=true
  $('banner').textContent=reason?d.fail:d.success
- $('total').textContent=tr('houses',{n:run.score})
+ $('total').textContent=tr(run.score===1?'homeOne':'houses',{n:run.score})
  $('rank').textContent='✦ '+d.ranks[i]+' ✦'
  $('log').textContent=reason?d.reasons[reason.index]+' · '+d[reason.key][reason.line]:''
  $('result').style.borderColor=reason?'#db8899':'#ffda84'
@@ -160,7 +202,7 @@ function result(){
 }
 function finish(index){
  if(index!=null){
- const key=['low','high','noise','timeout'][index]
+ const key=['low','high','noise','timeout','wrongGift'][index]
  logs[key]=failure(d[key],logs[key])
  reason={key,index,line:d[key].indexOf(logs[key])}
  chime(147)
@@ -185,7 +227,13 @@ function press(){
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))press()})
 for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>held=false)
 window.addEventListener('keydown',e=>{
- if(e.code!=='Space'||e.repeat||(!playing()&&e.target.closest('button')&&!e.target.closest('[hidden]')))return
+ if(g.mode==='letter'){
+  if(e.repeat)return
+  if(!$('gifts').hidden&&/^[123]$/.test(e.key))gifts[Number(e.key)-1].click()
+  else if(e.code==='Space'&&!$('openGifts').hidden&&!e.target.closest('button:not([hidden])')){e.preventDefault();$('openGifts').click()}
+  return
+ }
+ if(e.code!=='Space'||e.repeat||(!playing()&&e.target.closest('button,a')&&!e.target.closest('[hidden]')))return
  e.preventDefault();playing()?press():start()
 })
 window.addEventListener('keyup',e=>{if(e.code==='Space')held=false})
@@ -200,35 +248,61 @@ function tick(now,dt){
  g.mode='room';g.awake=false;held=false;chime(523)
  }
  }else if(g.delivered){
- if(now>=g.delivered){flight(g);held=false}
+ if(now>=g.delivered)return nextLetter()
  }else{
  walk(g,dt,held)
  if(g.noise>=1)return miss(2)
  if(g.walk>=1){
- run.score++;save();flush();chime(988)
+ run.score++
+ if(!preview){save();flush()}
+ chime(988)
  g.item=g.house===5?3:pick(4)
  flash(g.house===5?'rare':'boost')
  g.delivered=now+420;g.moving=false;g.awake=false;held=false
  }
  }
  $('time').textContent=Math.ceil(remain)+'s'
- $('score').textContent=tr('houses',{n:run.score})
+ $('score').textContent=tr(run.score===1?'homeOne':'houses',{n:run.score})
  $('scene').textContent=d.names[g.house]+' · '+d.weather[g.weather]
- $('hint').textContent=d[g.delivered?'success':g.mode==='fly'?g.locked?'locked':'flight':g.awake?'stop':'walk']
+ $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':'flight':g.awake?'stop':'walk']
  $('item').textContent=notice&&now<noticeUntil?d[notice]:d.items[g.item]||''
+}
+function post(h){
+ const n=world.n,next=goals[stage(n)]
+ const reach=tr(n===1?'reachOne':'reach',{n:fmt(n)})
+ const text=tr('post',{h,rank:d.ranks[rank(h)],reach,left:next?tr('left',{r:fmt(next-n)}):d.done})
+ const origin=new URL(location.origin)
+ return ['localhost','127.0.0.1','[::1]'].includes(origin.hostname)?{text}:{text,url:origin.href}
+}
+function showDraft(data){
+ const draft=$('draft')
+ draft.value=[data.text,data.url].filter(Boolean).join('\n')
+ draft.hidden=false
+ draft.select()
+}
+$('copy').onclick=async()=>{
+ const data=post(run.score)
+ try{
+  await navigator.clipboard.writeText([data.text,data.url].filter(Boolean).join('\n'))
+  $('copy').textContent=d.copied
+  setTimeout(()=>$('copy').textContent=d.copy,2000)
+ }catch{showDraft(data)}
 }
 $('share').onclick=async()=>{
  const tab=window.open('about:blank','_blank')
- if(!tab)return
- tab.opener=null
+ if(tab)tab.opener=null
  const h=run.score
- if(!await refresh()||world.n==null){tab.close();return}
- const n=world.n,next=goals[stage(n)]
- const text=tr('post',{h,rank:d.ranks[rank(h)],n:fmt(n),left:next?tr('left',{r:fmt(next-n)}):d.done})
- tab.location='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url:location.origin+'/'})
+ if(!await refresh()||world.n==null){tab?.close();return}
+ const data=post(h)
+ if(!tab||tab.closed)return showDraft(data)
+ tab.location='https://x.com/intent/tweet?'+new URLSearchParams(data)
 }
 function frame(now){
- if(playing())tick(now,Math.min(.1,(now-last)/1000))
+ if(playing())tick(now,Math.max(0,Math.min(.1,(now-last)/1000)))
+ if(g.mode==='letter'&&run.started){
+  if(now>=g.end)finish(null)
+  else $('remaining').textContent=Math.ceil((g.end-now)/1000)+'s'
+ }
  last=now;draw(g,now/1000);requestAnimationFrame(frame)
 }
 await language()

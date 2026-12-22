@@ -1,0 +1,55 @@
+[
+  {
+    "browser": "159.0.8154.108"
+  },
+  {
+    "device": "desktop",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "error": "page.waitForFunction: Timeout 8000ms exceeded.",
+    "errors": []
+  },
+  {
+    "device": "mobile",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "error": "page.waitForFunction: Timeout 8000ms exceeded.",
+    "errors": []
+  }
+]

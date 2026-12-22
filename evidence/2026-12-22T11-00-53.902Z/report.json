@@ -1,0 +1,163 @@
+[
+  {
+    "browser": "159.0.8154.108"
+  },
+  {
+    "device": "desktop",
+    "name": "title",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "desktop",
+    "name": "english",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "desktop",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "descent",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "room",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "awake",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "delivery",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "success",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "share": "https://twitter.com/intent/tweet?text=%F0%9F%8E%85+%E3%82%B5%E3%83%B3%E3%82%BF%E3%81%A8%E3%81%97%E3%81%A6%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%92%E5%B1%8A%E3%81%91%E3%81%A6%E3%81%8D%E3%81%9F%EF%BC%81%0A%F0%9F%8E%81+%E4%BB%8A%E5%9B%9E%E3%81%AE%E9%85%8D%E9%81%94%EF%BC%9A1%E8%BB%92%0A%F0%9F%8F%85+%E7%A7%B0%E5%8F%B7%EF%BC%9A%E4%B8%80%E4%BA%BA%E5%89%8D%E3%81%AE%E3%82%B5%E3%83%B3%E3%82%BF%0A%0A%F0%9F%8C%8D+%E4%B8%96%E7%95%8C%E3%81%AE%E3%81%BF%E3%82%93%E3%81%AA%E3%81%A7%E5%B1%8A%E3%81%91%E3%81%9F%E4%BA%BA%E6%95%B0%EF%BC%9A1%E4%BA%BA%EF%BC%81%0A%E3%81%82%E3%81%A8999%E4%BA%BA%E3%81%A7%E7%9B%AE%E6%A8%99%E9%81%94%E6%88%90%EF%BC%81%0A%0A%E3%81%BF%E3%82%93%E3%81%AA%E3%82%82%E3%82%B5%E3%83%B3%E3%82%BF%E3%81%AB%E3%81%AA%E3%81%A3%E3%81%A6%E3%80%81%E4%B8%96%E7%95%8C%E4%B8%AD%E3%81%AE%E5%AD%90%E4%BE%9B%E3%81%9F%E3%81%A1%E3%81%AB%E3%83%97%E3%83%AC%E3%82%BC%E3%83%B3%E3%83%88%E3%82%92%E5%B1%8A%E3%81%91%E3%82%88%E3%81%86%EF%BC%81%0A%23%E3%82%B5%E3%83%B3%E3%82%BF%E3%82%B2%E3%83%BC%E3%83%A0+%23%E3%82%AF%E3%83%AA%E3%82%B9%E3%83%9E%E3%82%B9&url=http%3A%2F%2F127.0.0.1%3A53781%2F"
+  },
+  {
+    "device": "desktop",
+    "destination": "chrome-error://chromewebdata/",
+    "http": 301
+  },
+  {
+    "device": "desktop",
+    "name": "reload",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "desktop",
+    "youtube": 0
+  },
+  {
+    "device": "desktop",
+    "error": "Expected values to be strictly deep-equal:\n\u001b[32m+ actual\u001b[39m \u001b[31m- expected\u001b[39m\n\n\u001b[32m+\u001b[39m [\n\u001b[32m+\u001b[39m   'title H1',\n\u001b[32m+\u001b[39m   'english H1',\n\u001b[32m+\u001b[39m   'X navigation failed',\n\u001b[32m+\u001b[39m   'reload H1'\n\u001b[32m+\u001b[39m ]\n\u001b[31m-\u001b[39m []\n",
+    "errors": [
+      "title H1",
+      "english H1",
+      "X navigation failed",
+      "reload H1"
+    ]
+  },
+  {
+    "device": "mobile",
+    "name": "title",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "mobile",
+    "name": "english",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "mobile",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "descent",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "room",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "awake",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "delivery",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "success",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "share": "https://twitter.com/intent/tweet?text=%F0%9F%8E%85+I+delivered+gifts+as+Santa%21%0A%F0%9F%8E%81+Homes%3A+1%0A%F0%9F%8F%85+Certified+Santa%0A%0A%F0%9F%8C%8D+Together+we+reached+1+children%21%0A999+to+go%21%0A%0AJoin+Santa%E2%80%99s+team+and+bring+gifts+to+children+worldwide%21%0A%23SantaRelay+%23Christmas&url=http%3A%2F%2F127.0.0.1%3A64929%2F"
+  },
+  {
+    "device": "mobile",
+    "destination": "chrome-error://chromewebdata/",
+    "http": 301
+  },
+  {
+    "device": "mobile",
+    "name": "reload",
+    "clipped": [
+      "H1"
+    ]
+  },
+  {
+    "device": "mobile",
+    "youtube": 0
+  },
+  {
+    "device": "mobile",
+    "error": "Expected values to be strictly deep-equal:\n\u001b[32m+ actual\u001b[39m \u001b[31m- expected\u001b[39m\n\n\u001b[32m+\u001b[39m [\n\u001b[32m+\u001b[39m   'title H1',\n\u001b[32m+\u001b[39m   'english H1',\n\u001b[32m+\u001b[39m   'X navigation failed',\n\u001b[32m+\u001b[39m   'reload H1'\n\u001b[32m+\u001b[39m ]\n\u001b[31m-\u001b[39m []\n",
+    "errors": [
+      "title H1",
+      "english H1",
+      "X navigation failed",
+      "reload H1"
+    ]
+  }
+]

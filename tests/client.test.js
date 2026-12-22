@@ -3,6 +3,36 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {database} from '../local.js'
 import {api} from '../worker.js'
+import {makeLetter,guests} from '../public/letters.js'
+
+test('letters keep one matching choice in both languages and respect the guest boundary',t=>{
+ let seed=42
+ t.mock.method(Math,'random',()=> (seed=seed*16807%2147483647)/2147483647)
+ const countries=new Set(),ages=new Set()
+ for(let i=0;i<1000;i++){
+  const {name,country,age,wish,options}=makeLetter()
+  countries.add(country.en)
+  ages.add(age)
+  for(const lang of ['ja','en']){
+   assert.ok(name[lang]&&country[lang]&&wish[lang])
+   assert.equal(new Set(options.map(item=>item[lang])).size,3)
+   assert.equal(options.filter(item=>item[lang]===wish[lang]).length,1)
+  }
+  if(age<9)assert.doesNotMatch(wish.ja,/模型/)
+  if(age<6)assert.doesNotMatch(wish.ja,/セット/)
+ }
+ assert.equal(countries.size,5)
+ assert.deepEqual([...ages].sort((a,b)=>a-b),[3,4,5,6,7,8,9,10,11,12])
+ for(const [chance,roll,expected] of [[.01499,0,guests.hikakin],[0,.99,guests.seikin],[.015,0,null]]){
+  const draws=[chance,roll]
+  Math.random.mock.mockImplementation(()=>draws.shift()??.5)
+  const letter=makeLetter()
+  if(expected){
+   assert.equal(letter.country.en,'Japan')
+   assert.equal(letter.name,expected)
+  }else assert.ok(!Object.values(guests).includes(letter.name))
+ }
+})
 
 test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localization and X',async t=>{
  const env={DB:database()}
@@ -11,7 +41,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const noop=()=>{}
  const ctx=new Proxy({},{get:()=>()=>({addColorStop:noop})})
  for(const [,id] of readFileSync('public/index.html','utf8').matchAll(/id="(\w+)"/g))
- nodes[id]={style:{},animate:noop,getContext:()=>ctx}
+ nodes[id]={focus:noop,style:{},animate:noop,getContext:()=>ctx}
  const ja=JSON.parse(readFileSync('public/ja.json'))
  const en=JSON.parse(readFileSync('public/en.json'))
  assert.deepEqual(Object.keys(ja),Object.keys(en))
@@ -39,9 +69,21 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const step=()=>frame(now+=50)
  const tap=()=>events.pointerdown({target:{closest:()=>false}})
  const release=()=>events.pointerup()
+ function chooseGift(correct=true){
+  nodes.openGifts.onclick()
+  const buttons=[nodes.gift1,nodes.gift2,nodes.gift3]
+  assert.equal(new Set(buttons.map(b=>b.textContent)).size,3)
+  buttons.find(b=>nodes.wish.textContent.includes(b.textContent)===correct).onclick()
+ }
  step()
- nodes.start.onclick();await settle()
+ nodes.start.onclick()
+ assert.equal(nodes.letter.hidden,false)
+ chooseGift(false)
+ assert.ok(nodes.log.textContent.includes(ja.reasons[4]))
+ assert.equal(drops,0)
+ nodes.again.onclick();chooseGift();await settle()
  for(let i=0;i<900;i++){
+ if(!nodes.letter.hidden)chooseGift()
  if(nodes.hint.textContent===ja.walk||nodes.hint.textContent===ja.flight)tap()
  else release()
  step()
@@ -61,12 +103,26 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  assert.equal(nodes.banner.textContent,en.success)
  await nodes.share.onclick()
  const url=new URL(tab.location)
+ assert.equal(url.origin,'https://x.com')
+ assert.equal(url.searchParams.has('url'),false)
  assert.equal(url.pathname,'/intent/tweet')
  assert.ok(url.searchParams.get('text').includes('Homes: '+(drops-1)))
- nodes.again.onclick()
+ assert.ok(url.searchParams.get('text').includes('reached '+(drops-1)+' children'))
+ location.origin='https://santa.example'
+ await nodes.share.onclick()
+ assert.equal(new URL(tab.location).searchParams.get('url'),'https://santa.example/')
+ let selected=false
+ nodes.draft.select=()=>{selected=true}
+ window.open=()=>null
+ await nodes.share.onclick()
+ assert.ok(selected)
+ assert.equal(nodes.draft.value,new URL(tab.location).searchParams.get('text')+'\nhttps://santa.example/')
+ await nodes.copy.onclick()
+ assert.equal(nodes.draft.hidden,false)
+ nodes.again.onclick();chooseGift()
  for(let i=0;i<80;i++)step()
  assert.ok(nodes.log.textContent.includes(en.reasons[1]))
- nodes.again.onclick();tap();release()
+ nodes.again.onclick();chooseGift();tap();release()
  for(let i=0;i<77;i++)step()
  tap()
  for(let i=0;i<38;i++)step()

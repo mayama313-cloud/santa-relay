@@ -141,7 +141,7 @@ function room(g){
  dot(w*.55,y-h*.34,u*24,cream);rect(w*.495,y-h*.4,w*.01,h*.23,dark)
  rect(w*.38,y-h*.29,w*.24,5,dark)
  pine(w*.86,y,u*1.75,true)
- at(w*.26,y,u,()=>{
+ at(Math.max(w*.26,180*u),y,u,()=>{
  rect(-82,-46,164,46,'#492339',6);rect(-78,-59,156,25,cream,12)
  dot(-49,g.awake?-88:-68,23,'#ffbb83')
  line(dark,3,-48,g.awake?-88:-68,-41,g.awake?-88:-68)
@@ -151,7 +151,7 @@ function room(g){
  })
  const pos=w*(.09+Math.min(1,g.walk)*.7)
  at(pos,y-18*u,u,()=>santa(g.moving?Math.sin(t*18)*8:0))
- at(g.delivered?w*.84:pos+25*u,g.delivered?y-14*u:y-48*u,u,()=>{
+ at(g.delivered?w*.84:pos+33*u,g.delivered?y-14*u:y-34*u,u,()=>{
  rect(-15,-14,30,28,red,3);rect(-18,-15,36,7,'#ff5745',2)
  rect(-3,-15,6,29,gold);line(gold,4,0,-15,-10,-23,-13,-16,11,-16,10,-23,0,-15)
  if(g.delivered){
@@ -184,7 +184,7 @@ export function draw(g,seconds){
  c.beginPath();c.arc(sx,sy,11,0,Math.PI*2);c.strokeStyle=ok?'#63ffc8':cream;c.lineWidth=2;c.stroke()
  dot(sx,sy,6,ok?'#63ffc8':gold)
  }
- }else sled(w*.445,h*.453+Math.sin(t*2)*7,Math.min(w/480,h/470))
+ }else sled(Math.min(w*.445,w*.5-70*Math.min(w/480,h/470)),h*.475+Math.sin(t*2)*7,Math.min(w/480,h/470))
  if(g.weather===4)rect(0,0,w,h,'#cfedff42')
  if(g.weather!==0&&g.weather!==5)for(let i=1;i<(g.weather===2?430:110);i++){
  const speed=g.weather===2||g.weather===3?340:42

@@ -1,9 +1,18 @@
 {
+  "creator": "Yukkuri AI Kaitai Shinsho",
+  "support": "Thanks for your support!",
   "event": "Bring gifts to children around the world!",
   "start": "Start delivery",
   "again": "Play again",
   "home": "Home",
   "share": "Share on X",
+  "copy": "Copy post",
+  "copied": "Copied!",
+  "delivered": "Gift delivered!",
+  "homeOne": "{n} home",
+  "countOne": "Gifts delivered to {n} child!",
+  "reach": "Together we reached {n} children!",
+  "reachOne": "Together we reached {n} child!",
   "retry": "Retry",
   "refresh": "Reconnect",
   "world": "Worldwide",
@@ -16,6 +25,13 @@
   "people": "{n} children",
   "houses": "{n} homes",
   "ready": "How many homes in 45 seconds?",
+  "sender": "{country}　✦　Age {age}",
+  "signature": "From {name}",
+  "wish": "Dear Santa,\nI’d like {gift} for Christmas.",
+  "openGifts": "Choose a gift",
+  "pickGift": "Which gift will you deliver?",
+  "preview": "Preview mode · Deliveries won’t count",
+  "wrongGift": ["Santa skimmed the letter.","Santa picked a gift for himself.","Santa let the reindeer vote."],
   "flight": "Tap in the gold zone!",
   "locked": "Down the chimney…",
   "walk": "Hold to walk · Release when awake",
@@ -74,7 +90,8 @@
     "Roof collision",
     "Overshot chimney",
     "Spotted by a child",
-    "Time ran out"
+    "Time ran out",
+    "Wrong gift"
   ],
   "low": [
     "Santa challenged a roof. The roof won.",
@@ -103,7 +120,7 @@
     "Dawn took over Santa’s shift.",
     "Santa rescheduled for tomorrow."
   ],
-  "post": "🎅 I delivered gifts as Santa!\n🎁 Homes: {h}\n🏅 {rank}\n\n🌍 Together we reached {n} children!\n{left}\n\nJoin Santa’s team and bring gifts to children worldwide!\n#SantaRelay #Christmas",
+  "post": "🎅 I delivered gifts as Santa!\n🎁 Homes: {h}\n🏅 {rank}\n\n🌍 {reach}\n{left}\n\nJoin Santa’s team and bring gifts to children worldwide!\n#SantaRelay #Christmas",
   "messages": [
     [
       "About twice Vatican City’s population (UN estimate: 506)!",

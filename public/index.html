@@ -10,6 +10,19 @@
 <h1>Santa Relay</h1><div data-t="event"></div>
 </section>
 <section id="launch"><div id="proof"></div><small data-t="ready"></small><button class="primary" id="start" data-t="start"></button></section>
+<section id="letter" hidden>
+<div id="remaining"></div>
+<article>
+<div id="sender"></div>
+<p id="wish"></p>
+<div id="signature"></div>
+</article>
+<button class="primary" id="openGifts" data-t="openGifts"></button>
+<div id="gifts" hidden>
+<div data-t="pickGift"></div>
+<button id="gift1"></button><button id="gift2"></button><button id="gift3"></button>
+</div>
+</section>
 <section id="play" hidden>
 <div id="hud"><strong id="time"></strong>　🎁 <b id="score"></b><div id="scene"></div></div>
 <div id="cue"><div id="hint"></div><small data-t="key"></small><div id="item"></div></div>
@@ -19,13 +32,20 @@
 <p id="log"></p>
 <div id="actions"><button id="again" class="primary" data-t="again"></button>
 <button id="share" data-t="share"></button></div>
+<button id="copy" data-t="copy"></button>
 <button id="home" data-t="home"></button>
+<textarea id="draft" hidden readonly rows="4"></textarea>
 </section>
 <aside>
 <div id="counter"><div id="world"></div><div class="track"><div id="bar"></div></div>
 <div id="stats"><span id="stage"></span><span id="goal"></span><span id="left"></span></div>
 <div id="connection"></div></div>
 <div id="sync"><span id="status"></span> <button id="retry" data-t="retry" hidden></button><button id="refresh" data-t="refresh" hidden></button></div>
+<nav id="creator" aria-labelledby="creatorName">
+<div><strong id="creatorName" data-t="creator"></strong><span data-t="support"></span></div>
+<a id="youtube" href="https://www.youtube.com/channel/UC8GfIOO8Q5i6ycVKgDmpBkA" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▶</span> YouTube</a>
+<a id="profile" href="https://x.com/yukkuriAIkaitai" target="_blank" rel="noopener noreferrer" aria-label="X @yukkuriAIkaitai">X</a>
+</nav>
 </aside>
 </main>
 <div id="celebrate" hidden></div>
