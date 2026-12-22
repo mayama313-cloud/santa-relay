@@ -12,15 +12,41 @@
 <section id="launch"><div id="proof"></div><small data-t="ready"></small><button class="primary" id="start" data-t="start"></button></section>
 <section id="letter" hidden>
 <div id="remaining"></div>
-<article>
+<article id="note">
 <div id="sender"></div>
 <p id="wish"></p>
 <div id="signature"></div>
 </article>
 <button class="primary" id="openGifts" data-t="openGifts"></button>
 <div id="gifts" hidden>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<linearGradient id="satin" x2="0" y2="1">
+<stop stop-color="#fff5ae"/><stop offset=".52" stop-color="#ffcd52"/><stop offset="1" stop-color="#da7926"/>
+</linearGradient>
+<linearGradient id="wrap" x2="0" y2="1">
+<stop stop-color="white" stop-opacity=".23"/><stop offset=".4" stop-opacity="0"/><stop offset="1" stop-color="#180925" stop-opacity=".32"/>
+</linearGradient>
+<symbol id="parcel" viewBox="0 0 120 120">
+<g fill="currentColor">
+<rect x="12" y="47" width="96" height="67" rx="7"/>
+<rect x="12" y="47" width="96" height="67" rx="7" fill="url(#wrap)"/>
+<path fill="#fff" opacity=".72" d="M30 67l2 6 6 2-6 2-2 6-2-6-6-2 6-2zm60 18 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+<path fill="url(#satin)" d="M50 50h20v64H50z"/>
+<path fill="#270c32" opacity=".3" d="M12 51h96v9H12z"/>
+<rect x="6" y="34" width="108" height="21" rx="5"/>
+<rect x="6" y="34" width="108" height="21" rx="5" fill="url(#wrap)"/>
+<path fill="url(#satin)" d="M48 34h24v21H48z"/>
+<path fill="none" stroke="url(#satin)" stroke-width="9" d="M60 32C31 -17 6 37 60 32C114 37 89 -17 60 32Z"/>
+<rect x="50" y="20" width="20" height="15" rx="6" fill="url(#satin)"/>
+</g>
+</symbol>
+</defs>
+</svg>
 <div data-t="pickGift"></div>
-<button id="gift1"></button><button id="gift2"></button><button id="gift3"></button>
+<button id="gift1"><span id="label1"></span><svg aria-hidden="true"><use href="#parcel"/></svg></button>
+<button id="gift2"><span id="label2"></span><svg aria-hidden="true"><use href="#parcel"/></svg></button>
+<button id="gift3"><span id="label3"></span><svg aria-hidden="true"><use href="#parcel"/></svg></button>
 </div>
 </section>
 <section id="play" hidden>

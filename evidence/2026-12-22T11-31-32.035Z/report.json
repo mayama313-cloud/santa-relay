@@ -1,0 +1,115 @@
+[
+  {
+    "browser": "159.0.8154.108"
+  },
+  {
+    "device": "desktop",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "letter",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "gifts",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "wrong-gift",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "descent",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "room",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "awake",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "delivery",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "letter",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "gifts",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "wrong-gift",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "flight",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "failure",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "descent",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "room",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "awake",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "delivery",
+    "clipped": []
+  }
+]

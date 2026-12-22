@@ -28,7 +28,7 @@
   "sender": "{country}　✦　{age}歳",
   "signature": "{name} より",
   "wish": "サンタさんへ、\n{gift}が欲しいです。",
-  "openGifts": "プレゼントを選ぶ",
+  "openGifts": "手紙を閉じる",
   "pickGift": "どれを届ける？",
   "preview": "撮影用モード ・ 全体カウント対象外",
   "wrongGift": ["サンタは手紙を斜め読みした","サンタは自分へのプレゼントを選んだ","サンタはトナカイの多数決に従った"],

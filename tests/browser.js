@@ -68,8 +68,11 @@ async function check(browser,mobile){
  }
  async function chooseGift(){
   await page.waitForSelector('#letter:visible')
-  await click('openGifts')
   const wish=await page.innerText('#wish')
+  assert.ok(await page.isVisible('#note'))
+  assert.equal(await page.isVisible('#gifts'),false)
+  await click('openGifts')
+  assert.equal(await page.isVisible('#note'),false)
   const choices=await page.locator('#gifts button').allTextContents()
   assert.equal(new Set(choices).size,3)
   const index=choices.findIndex(name=>wish.includes(name))
@@ -118,8 +121,6 @@ async function check(browser,mobile){
   }
   await click('start')
   await shot('letter')
-  await click('openGifts')
-  await shot('gifts')
   if(preview){
    assert.ok((await page.innerText('#signature')).includes(mobile?'SEIKIN':'ヒカキン'))
    await click('lang')
@@ -128,6 +129,15 @@ async function check(browser,mobile){
    await page.waitForFunction(s=>document.documentElement.lang===s,mobile?'en':'ja')
   }
   const wish=await page.innerText('#wish')
+  await click('openGifts')
+  await shot('gifts')
+  assert.equal(await page.isVisible('#wish'),false)
+  const boxes=await page.locator('#gifts button svg').evaluateAll(elements=>elements.map(el=>{
+   const box=el.getBoundingClientRect()
+   return {x:box.x,y:box.y,above:el.previousElementSibling.getBoundingClientRect().bottom<=box.top}
+  }))
+  assert.equal(boxes.length,3)
+  assert.ok(boxes.every((box,i)=>box.above&&Math.abs(box.y-boxes[0].y)<1&&(!i||box.x>boxes[i-1].x)),JSON.stringify(boxes))
   const choices=await page.locator('#gifts button').allTextContents()
   await click('gift'+(choices.findIndex(name=>!wish.includes(name))+1))
   assert.ok((await page.innerText('#log')).includes(strings.reasons[4]))

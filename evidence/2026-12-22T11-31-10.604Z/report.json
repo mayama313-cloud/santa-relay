@@ -1,0 +1,57 @@
+[
+  {
+    "browser": "159.0.8154.108"
+  },
+  {
+    "device": "desktop",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "letter",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "name": "gifts",
+    "clipped": []
+  },
+  {
+    "device": "desktop",
+    "error": "The expression evaluated to a falsy value:\n\n  assert.ok(boxes.every((box,i)=>box.above&&box.y===boxes[0].y&&(!i||box.x>boxes[i-1].x)))\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(boxes.every((box,i)=>box.above&&box.y===boxes[0].y&&(!i||box.x>boxes[i-1].x)))\n\n    at check (file:///D:/git/Web/santa/tests/browser.js:140:10)\n    at async file:///D:/git/Web/santa/tests/browser.js:246:35",
+    "errors": []
+  },
+  {
+    "device": "mobile",
+    "name": "title",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "english",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "letter",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "name": "gifts",
+    "clipped": []
+  },
+  {
+    "device": "mobile",
+    "error": "The expression evaluated to a falsy value:\n\n  assert.ok(boxes.every((box,i)=>box.above&&box.y===boxes[0].y&&(!i||box.x>boxes[i-1].x)))\n",
+    "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(boxes.every((box,i)=>box.above&&box.y===boxes[0].y&&(!i||box.x>boxes[i-1].x)))\n\n    at check (file:///D:/git/Web/santa/tests/browser.js:140:10)\n    at async file:///D:/git/Web/santa/tests/browser.js:246:35",
+    "errors": []
+  }
+]

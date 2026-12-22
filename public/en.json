@@ -28,7 +28,7 @@
   "sender": "{country}　✦　Age {age}",
   "signature": "From {name}",
   "wish": "Dear Santa,\nI’d like {gift} for Christmas.",
-  "openGifts": "Choose a gift",
+  "openGifts": "Close letter",
   "pickGift": "Which gift will you deliver?",
   "preview": "Preview mode · Deliveries won’t count",
   "wrongGift": ["Santa skimmed the letter.","Santa picked a gift for himself.","Santa let the reindeer vote."],

@@ -70,10 +70,15 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const tap=()=>events.pointerdown({target:{closest:()=>false}})
  const release=()=>events.pointerup()
  function chooseGift(correct=true){
+  assert.equal(nodes.note.hidden,false)
+  assert.equal(nodes.gifts.hidden,true)
+  const wish=nodes.wish.textContent
   nodes.openGifts.onclick()
-  const buttons=[nodes.gift1,nodes.gift2,nodes.gift3]
-  assert.equal(new Set(buttons.map(b=>b.textContent)).size,3)
-  buttons.find(b=>nodes.wish.textContent.includes(b.textContent)===correct).onclick()
+  assert.equal(nodes.note.hidden,true)
+  assert.equal(nodes.gifts.hidden,false)
+  const labels=[nodes.label1,nodes.label2,nodes.label3].map(el=>el.textContent)
+  assert.equal(new Set(labels).size,3)
+  nodes['gift'+(labels.findIndex(label=>wish.includes(label)===correct)+1)].onclick()
  }
  step()
  nodes.start.onclick()

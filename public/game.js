@@ -147,10 +147,11 @@ function renderLetter(){
  $('sender').textContent=tr('sender',{country:country[lang],age})
  $('signature').textContent=tr('signature',{name:name[lang]})
  $('wish').textContent=tr('wish',{gift:wish[lang]})
- gifts.forEach((button,i)=>button.textContent=options[i][lang])
+ options.forEach((option,i)=>$('label'+(i+1)).textContent=option[lang])
 }
 function nextLetter(){
  run.letter=makeLetter(preview)
+ $('note').hidden=false
  $('openGifts').hidden=false
  $('gifts').hidden=true
  $('remaining').textContent=run.started?$('time').textContent:''
@@ -158,6 +159,7 @@ function nextLetter(){
  screen('letter')
 }
 $('openGifts').onclick=()=>{
+ $('note').hidden=true
  $('openGifts').hidden=true
  $('gifts').hidden=false
  gifts[0].focus()
