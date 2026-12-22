@@ -120,6 +120,12 @@ async function check(browser,mobile){
    await page.waitForFunction(()=>document.documentElement.lang==='ja')
   }
   await click('start')
+  await page.waitForFunction(()=>document.querySelector('#bgm').currentTime>0)
+  assert.ok(await page.locator('#bgm').evaluate(el=>el.loop&&!el.paused))
+  await click('sound')
+  assert.ok(await page.locator('#bgm').evaluate(el=>el.paused))
+  await click('sound')
+  await page.waitForFunction(()=>!document.querySelector('#bgm').paused)
   await shot('letter')
   if(preview){
    assert.ok((await page.innerText('#signature')).includes(mobile?'SEIKIN':'ヒカキン'))

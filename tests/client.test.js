@@ -42,6 +42,8 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const ctx=new Proxy({},{get:()=>()=>({addColorStop:noop})})
  for(const [,id] of readFileSync('public/index.html','utf8').matchAll(/id="(\w+)"/g))
  nodes[id]={focus:noop,style:{},animate:noop,getContext:()=>ctx}
+ nodes.bgm.pause=()=>{nodes.bgm.paused=true}
+ nodes.bgm.play=async()=>{nodes.bgm.paused=false}
  const ja=JSON.parse(readFileSync('public/ja.json'))
  const en=JSON.parse(readFileSync('public/en.json'))
  assert.deepEqual(Object.keys(ja),Object.keys(en))

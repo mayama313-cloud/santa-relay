@@ -21,10 +21,10 @@ export function serve(file){
   s.end(await res.text())
  }else{
   const path=url.pathname==='/'?'/index.html':url.pathname
-  const type={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json'}[path.split('.').pop()]
+  const type={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',mp3:'audio/mpeg'}[path.split('.').pop()]
   if(!type||!/^\/[\w.-]+$/.test(path))throw Error()
   const data=readFileSync('public'+path)
-  s.writeHead(200,{'Content-Type':type+'; charset=utf-8'})
+  s.writeHead(200,{'Content-Type':type==='audio/mpeg'?type:type+'; charset=utf-8','Content-Length':data.length})
   s.end(data)
  }
  }catch{s.writeHead(404);s.end()}

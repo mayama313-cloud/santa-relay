@@ -34,7 +34,19 @@ async function language(){
  display()
 }
 $('lang').onclick=()=>{localStorage.lang=lang=lang==='ja'?'en':'ja';return language()}
-$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫':'× ♫'}
+const bgm=$('bgm')
+bgm.volume=.3
+function syncMusic(){
+ if(!sound||g.mode==='title')bgm.pause()
+ else if(bgm.paused)bgm.play().catch(error=>{
+  if(error.name!=='AbortError')console.warn('BGM playback failed',error)
+ })
+}
+$('sound').onclick=()=>{
+ sound=!sound
+ $('sound').textContent=sound?'♫':'× ♫'
+ syncMusic()
+}
 async function request(path,body){
  const res=await fetch('/api/'+path,{cache:'no-store',signal:AbortSignal.timeout(5500),...(body?{
  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})})
@@ -188,9 +200,10 @@ function start(){
  g.weather=pick(6);g.item=-1
  reason=null;notice=''
  nextLetter()
+ syncMusic()
 }
 $('start').onclick=$('again').onclick=start
-$('home').onclick=()=>{run=null;g.weather=1;screen('title');refresh()}
+$('home').onclick=()=>{run=null;g.weather=1;screen('title');syncMusic();refresh()}
 function result(){
  const i=rank(run.score)
  $('copy').textContent=d.copy
