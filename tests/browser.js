@@ -104,6 +104,9 @@ async function check(browser,mobile){
   await page.goto(preview?url+'?preview='+(mobile?'seikin':'hikakin'):url)
   await page.waitForSelector('#world b')
   await shot('title')
+  await click('title')
+  await page.waitForFunction(()=>document.querySelector('#bgm').currentTime>0)
+  assert.ok(await page.isVisible('#title'))
   assert.equal(await page.innerText('#creatorName'),'ゆっくりAI解体新書')
   assert.ok((await page.innerText('#creator')).includes('応援よろしくお願いします！'))
   if(!preview)for(const [id,href] of [['youtube','https://www.youtube.com/channel/UC8GfIOO8Q5i6ycVKgDmpBkA'],['profile','https://x.com/yukkuriAIkaitai']]){
@@ -111,7 +114,9 @@ async function check(browser,mobile){
   }
   await click('sound')
   assert.match(await page.innerText('#sound'),/×/)
+  assert.ok(await page.locator('#bgm').evaluate(el=>el.paused))
   await click('sound')
+  await page.waitForFunction(()=>!document.querySelector('#bgm').paused)
   await click('lang')
   await page.waitForFunction(()=>document.documentElement.lang==='en')
   await shot('english')

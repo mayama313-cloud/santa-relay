@@ -42,6 +42,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const ctx=new Proxy({},{get:()=>()=>({addColorStop:noop})})
  for(const [,id] of readFileSync('public/index.html','utf8').matchAll(/id="(\w+)"/g))
  nodes[id]={focus:noop,style:{},animate:noop,getContext:()=>ctx}
+ nodes.bgm.paused=true
  nodes.bgm.pause=()=>{nodes.bgm.paused=true}
  nodes.bgm.play=async()=>{nodes.bgm.paused=false}
  const ja=JSON.parse(readFileSync('public/ja.json'))
@@ -67,7 +68,9 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const settle=async()=>{for(let j=0;j<30;j++)await Promise.resolve()}
  await import('../public/game.js')
  await settle()
+ assert.equal(nodes.bgm.paused,false)
  nodes.sound.onclick()
+ assert.equal(nodes.bgm.paused,true)
  const step=()=>frame(now+=50)
  const tap=()=>events.pointerdown({target:{closest:()=>false}})
  const release=()=>events.pointerup()

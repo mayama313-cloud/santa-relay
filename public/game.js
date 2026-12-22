@@ -37,11 +37,16 @@ $('lang').onclick=()=>{localStorage.lang=lang=lang==='ja'?'en':'ja';return langu
 const bgm=$('bgm')
 bgm.volume=.3
 function syncMusic(){
- if(!sound||g.mode==='title')bgm.pause()
+ if(!sound)bgm.pause()
  else if(bgm.paused)bgm.play().catch(error=>{
-  if(error.name!=='AbortError')console.warn('BGM playback failed',error)
+  if(!['AbortError','NotAllowedError'].includes(error.name))console.warn('BGM playback failed',error)
  })
 }
+// Browsers may require a user gesture before starting audible playback.
+function resumeTitleMusic(e){
+ if(g.mode==='title'&&sound&&bgm.paused&&!e.target.closest('#sound'))syncMusic()
+}
+window.addEventListener('click',resumeTitleMusic)
 $('sound').onclick=()=>{
  sound=!sound
  $('sound').textContent=sound?'♫':'× ♫'
@@ -242,6 +247,7 @@ function press(){
 window.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))press()})
 for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>held=false)
 window.addEventListener('keydown',e=>{
+ if(!e.repeat)resumeTitleMusic(e)
  if(g.mode==='letter'){
   if(e.repeat)return
   if(!$('gifts').hidden&&/^[123]$/.test(e.key))gifts[Number(e.key)-1].click()
@@ -321,6 +327,6 @@ function frame(now){
  last=now;draw(g,now/1000);requestAnimationFrame(frame)
 }
 await language()
-screen('title');refresh();flush()
+screen('title');syncMusic();refresh();flush()
 setInterval(()=>{if(!document.hidden)refresh()},30000)
 requestAnimationFrame(frame)
