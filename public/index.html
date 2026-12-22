@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa Relay</title><link rel="stylesheet" href="style.css">
+<body>
+<canvas id="sky"></canvas>
+<header><button id="sound">♫</button><button id="lang"></button></header>
+<main>
+<section id="title">
+<div class="kicker">✦　 CHRISTMAS　<span id="year"></span>　 ✦</div>
+<h1>Santa Relay</h1><div data-t="event"></div>
+</section>
+<section id="launch"><div id="proof"></div><small data-t="ready"></small><button class="primary" id="start" data-t="start"></button></section>
+<section id="play" hidden>
+<div id="hud"><strong id="time"></strong>　🎁 <b id="score"></b><div id="scene"></div></div>
+<div id="cue"><div id="hint"></div><small data-t="key"></small><div id="item"></div></div>
+</section>
+<section id="result" hidden>
+<div id="banner"></div><h2 id="total"></h2><div id="rank"></div>
+<p id="log"></p>
+<div id="actions"><button id="again" class="primary" data-t="again"></button>
+<button id="share" data-t="share"></button></div>
+<button id="home" data-t="home"></button>
+</section>
+<aside>
+<div id="counter"><div id="world"></div><div class="track"><div id="bar"></div></div>
+<div id="stats"><span id="stage"></span><span id="goal"></span><span id="left"></span></div>
+<div id="connection"></div></div>
+<div id="sync"><span id="status"></span> <button id="retry" data-t="retry" hidden></button><button id="refresh" data-t="refresh" hidden></button></div>
+</aside>
+</main>
+<div id="celebrate" hidden></div>
+<script type="module" src="game.js"></script></body></html>

@@ -1,0 +1,128 @@
+{
+  "event": "Bring gifts to children around the world!",
+  "start": "Start delivery",
+  "again": "Play again",
+  "home": "Home",
+  "share": "Share on X",
+  "retry": "Retry",
+  "refresh": "Reconnect",
+  "world": "Worldwide",
+  "count": "Gifts delivered to {n} children!",
+  "goal": "Next goal: {g}",
+  "left": "{r} to go!",
+  "stage": "Stage {s} / 5",
+  "done": "All goals reached!",
+  "win": "World goal reached!",
+  "people": "{n} children",
+  "houses": "{n} homes",
+  "ready": "How many homes in 45 seconds?",
+  "flight": "Tap in the gold zone!",
+  "locked": "Down the chimney…",
+  "walk": "Hold to walk · Release when awake",
+  "stop": "Awake! Release now!",
+  "key": "Tap / Space",
+  "success": "Route complete!",
+  "fail": "Santa’s final report",
+  "rare": "Golden chimney! Charm earned",
+  "saved": "Saved by your charm!",
+  "boost": "On to the next roof!",
+  "online": "Confirmed worldwide: {n}",
+  "sending": "Checking with server…",
+  "network": "Offline · Registration unconfirmed",
+  "limited": "Rate limit reached. Retry later.",
+  "expired": "Expired · Remaining score is local",
+  "invalid": "Invalid ticket · Remaining score is local",
+  "tooFast": "Too early. Retry delivery.",
+  "early": "Coming soon · Practice",
+  "ended": "Event over · Practice",
+  "challenge": "Verification needed · Practice run",
+  "local": "Local only",
+  "loading": "Loading world total…",
+  "offline": "World total unavailable",
+  "hidden": "Counter closed",
+  "sound": "Sound",
+  "names": [
+    "Cottage",
+    "Manor",
+    "Mountain cabin",
+    "High-rise",
+    "Clock tower",
+    "Golden chimney"
+  ],
+  "weather": [
+    "Clear",
+    "Snow",
+    "Blizzard",
+    "Gale",
+    "Fog",
+    "Aurora"
+  ],
+  "ranks": [
+    "Rookie Santa",
+    "Certified Santa",
+    "Veteran Santa",
+    "Ace Santa",
+    "Legendary Santa"
+  ],
+  "items": [
+    "Reindeer boost · Faster flight",
+    "Quiet boots · Half noise",
+    "Magic sack · Carry gifts faster",
+    "Lucky charm · Blocks one mistake"
+  ],
+  "reasons": [
+    "Roof collision",
+    "Overshot chimney",
+    "Spotted by a child",
+    "Time ran out"
+  ],
+  "low": [
+    "Santa challenged a roof. The roof won.",
+    "Santa mistook the snowdrift for a pillow.",
+    "The reindeer forgot how to brake.",
+    "Landing clearance denied by the roof tiles.",
+    "Santa personally certified the roof as sturdy."
+  ],
+  "high": [
+    "Santa overestimated the width of the chimney.",
+    "Santa held the map upside down.",
+    "A carrot diverted the reindeer.",
+    "Santa settled for a flyby.",
+    "Santa overshot Christmas by a year."
+  ],
+  "noise": [
+    "Santa tiptoed in tap shoes.",
+    "Santa introduced himself to a sleeping child.",
+    "Santa’s existence was scientifically confirmed.",
+    "Santa shouted for quiet.",
+    "A child recorded Santa’s footsteps."
+  ],
+  "timeout": [
+    "Santa thought the clock was decorative.",
+    "Santa filed a complaint about time zones.",
+    "Dawn took over Santa’s shift.",
+    "Santa rescheduled for tomorrow."
+  ],
+  "post": "🎅 I delivered gifts as Santa!\n🎁 Homes: {h}\n🏅 {rank}\n\n🌍 Together we reached {n} children!\n{left}\n\nJoin Santa’s team and bring gifts to children worldwide!\n#SantaRelay #Christmas",
+  "messages": [
+    [
+      "About twice Vatican City’s population (UN estimate: 506)!",
+      "25 classes of 40!"
+    ],
+    [
+      "More than Tuvalu’s 9,362 people!",
+      "A sold-out Budokan concert!"
+    ],
+    [
+      "About a fifth of Tottori’s 523,073 people!",
+      "About 1.4 times Nissan Stadium’s 72,000 seats!"
+    ],
+    [
+      "About twice the population of Tottori!",
+      "About a quarter of Yokohama’s population!"
+    ],
+    [
+      "About 70% of Tokyo’s 14,236,627 people!"
+    ]
+  ]
+}

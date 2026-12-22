@@ -1,0 +1,11 @@
+{
+  "name": "santa-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node local.js",
+    "test": "node --test --test-isolation=none tests/api.test.js && node tests/client.test.js",
+    "browser": "node tests/browser.js"
+  },
+  "devDependencies": {"playwright-core": "1.65.1"}
+}
