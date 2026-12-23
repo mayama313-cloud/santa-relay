@@ -117,6 +117,47 @@ function hands(r,spread,y,z,holding){
  }
 }
 
+function runaway(r,t,w,h,f){
+ // Cut to a side view so Santa's reaction is visible outside the cockpit.
+ r.lens(w*.37,h*.5,f)
+ const scale=Math.min(w/500,h/540)*600/f
+ r.view(0,0,-600,-.24,.09,scale)
+ for(const side of [-1,1]){
+  const z=side*26
+  r.rod(gold,3,-119,37,z,9,37,z)
+  r.rod(gold,3,9,37,z,27,21,z)
+  for(const x of [-94,-19])r.rod(gold,3,x,36,z,x,16,z)
+  r.rod(gold,1.5,-8,-4,z,200,-18,side*33)
+ }
+ r.box(berry,-54,10,0,121,32,63)
+ r.box(gold,-54,-6,0,126,5,66)
+ r.box(berry,-108,-19,0,15,32,62)
+ r.ball(gold,-52,10,32,11,11,3)
+ r.ball(berry,-87,-38,0,26,34,24)
+ r.ball(red,-40,-25,0,25,31,24)
+ r.ball(white,-37,-59,0,25,28,24)
+ r.ball(skin,-33,-62,10,22,19,17)
+ r.ball(white,-32,-47,13,21,18,16)
+ r.ball(0x641334,-28,-47,28,5,7,3)
+ r.ball(0xf47a59,-28,-57,28,5)
+ r.ball(red,-42,-85,0,23,20,20)
+ r.rod(red,11,-47,-96,0,-69,-87,0)
+ r.ball(white,-75,-84,0,9)
+ r.ball(white,-38,-77,0,28,7,25)
+ for(const side of [-1,1]){
+  const eye=-30+side*8
+  r.ball(white,eye,-65,26,6,7,4)
+  r.ball(ink,eye+1,-65,30,2.8)
+  const wave=side*sin(t*26),x=-40+side*(42-6*wave),y=-51-23*wave
+  r.rod(red,7,-40+side*15,-28,10,-40+side*33,-34-9*wave,14)
+  r.rod(red,7,-40+side*33,-34-9*wave,14,x,y,18)
+  r.ball(white,x,y+4,18,9)
+  r.ball(green,x,y-3,19,9)
+  r.ball(0x70dfff,-40+side*49,-78+9*wave,16,3,6,3)
+ }
+ deer(r,90,4*sin(t*12),t*16)
+ deer(r,198,6*cos(t*12),t*16+1)
+}
 function flightDeck(r,g,t,w,h,f,angle,frame){
  const fly=g.mode==='fly',packing=g.mode==='packing'
  const a=fly&&g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked))**3:0
@@ -188,6 +229,32 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
  return fly?{target,band:g.band*h*.68,eye}:null
 }
 
+function childFace(r,i,awake){
+ const hair=[0x582d32,0x372639,0xad522e][i]
+ r.ball(hair,0,-4,-5,25,25,23)
+ r.ball(skin,0,0,0,22,21,22)
+ r.ball(hair,-6,-17,11,13,5,6)
+ r.ball(hair,10,-16,11,9,5,6)
+ for(const side of [-1,1]){
+  const x=side*9
+  r.ball(0xf49a73,side*21,1,1,4,5,4)
+  r.ball(0xfa897a,side*13,5,16,4,2.6,2.4)
+  if(awake){
+   r.ball(ink,x,-4,19.6,3.4,4.5,2.6)
+   r.ball(white,x-1,-5.5,21.9,1.15)
+  }else{
+   r.rod(ink,1.25,side*5,-4,21,side*7.5,-2.5,20.6)
+   r.rod(ink,1.25,side*7,-2.5,20.6,side*11,-2.5,19)
+   r.rod(ink,1.25,side*10.5,-2.5,19,side*13,-4,17.3)
+  }
+ }
+ r.ball(0xe58058,0,2,22,2.8,2.3,2.8)
+ if(awake)r.ball(0x812d3b,0,10,19,3.5,4,2.6)
+ else{
+  r.rod(0x812d3b,1.15,-2,10,19.5,2,10,19.5)
+  for(const side of [-1,1])r.rod(0x812d3b,1.15,side*1.5,10,19.5,side*4.5,8.5,19.8)
+ }
+}
 function bedroom(r,g,t,w,h,f){
  const progress=g.returning?1-g.walk:Math.min(1,g.walk)
  const stride=g.moving?sin(t*12):0
@@ -233,15 +300,11 @@ function bedroom(r,g,t,w,h,f){
   r.box(active?gold:white,0,-29,0,176,5,96)
   r.box(white,0,-40,0,160,16,88)
   r.ball(white,48,-49,0,31,11,40)
-  const head=awake?-87:-69
+  const head=awake?-87:-73
   if(awake)r.ball(0xf9b655,36,-60,0,19,22,21)
-  r.ball([0x582d32,0x372639,0xad522e][i],49,head-4,0,26)
-  r.ball(skin,41,head,7,22)
-  for(const side of [-1,1]){
-   const eye=35+side*8
-   if(awake)r.ball(ink,eye,head-7,25+side*2,3.5)
-   else r.rod(ink,1.6,eye-3,head-7,25+side*2,eye+3,head-7,26+side*2)
-  }
+  r.view(x-focus*progress-sway+39,height+head,7-distance,.2,awake?-.17:-.32)
+  childFace(r,i,awake)
+  view(x)
   r.box([green,0x7862ba,0xbc4863][i],-30,-47,0,104,33,94)
   r.box(white,17,-48,0,12,35,96)
   if(i<g.child||active&&g.returning)gift(r,-32,-76,20,g.children[i].box,.8)
@@ -267,6 +330,7 @@ export function renderScene(r,g,t,w,h,d,angle,frame){
  const f=Math.min(w*.92,h*.81)
  // Work in CSS pixels for the HUD and supersample the projection only.
  if(g.mode==='room')return bedroom(r,g,t,w,h,f)
+ if(g.mode==='miss')return runaway(r,t,w,h,f)
  return flightDeck(r,g,t,w,h,f,angle,frame)
 }
 let layer,context,buffer,renderer

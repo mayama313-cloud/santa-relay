@@ -43,7 +43,7 @@
   "stop": "Awake! Release now!",
   "key": "Tap / Space",
   "success": "Route complete!",
-  "fail": "Santa’s final report",
+  "fail": "Santa’s failure log",
   "workshop": "Santa’s home",
   "pack": "Let’s pack these for the ride!",
   "skip": "Skip",
@@ -92,8 +92,8 @@
     "Lucky charm · Blocks one mistake"
   ],
   "reasons": [
-    "Roof collision",
-    "Overshot chimney",
+    "Flew too low",
+    "Flew too high",
     "Spotted by a child",
     "Time ran out",
     "Wrong gift"

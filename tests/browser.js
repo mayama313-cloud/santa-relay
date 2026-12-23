@@ -160,6 +160,12 @@ async function check(browser,mobile){
   const choices=await page.locator('#gifts button').allTextContents()
   await click('gift'+(choices.findIndex(name=>!wish.includes(name))+1))
   assert.ok((await page.innerText('#log')).includes(strings.reasons[4]))
+  await page.keyboard.press('Space')
+  assert.ok(await page.isVisible('#result'))
+  assert.equal(await page.isVisible('#again'),false)
+  assert.equal(await page.isVisible('#share'),false)
+  await page.waitForSelector('#again:visible')
+  assert.ok(await page.isVisible('#share'))
   await shot('wrong-gift')
   await click('again')
   await click('skip')
@@ -169,6 +175,7 @@ async function check(browser,mobile){
   await shot('flight')
   await page.waitForSelector('#result:visible',{timeout:8500})
   assert.equal(await page.innerText('#banner'),strings.fail)
+  await page.waitForSelector('#again:visible')
   await shot('failure')
   assert.ok(await page.isVisible('#creator'))
   if(process.argv.includes('--links-only')){
@@ -227,6 +234,7 @@ async function check(browser,mobile){
   await page.waitForSelector('#result:visible',{timeout:48000})
   assert.equal(await page.innerText('#banner'),strings.success)
   await page.waitForTimeout(700)
+  await page.waitForSelector('#again:visible')
   await shot('success')
   if(mobile){
    assert.equal(await page.innerText('#total'),'1 child')
