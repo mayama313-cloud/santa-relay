@@ -6,6 +6,22 @@ import {readFileSync} from 'node:fs'
 import {database} from '../local.js'
 import {api} from '../worker.js'
 import {makeLetter,guests,household} from '../public/letters.js'
+import {outfit} from '../public/skins.js'
+
+test('world milestones unlock independent outfit slots',()=>{
+ const defaults={coat:'redCoat',beard:'whiteBeard',fur:'brownDeer',antlers:'regular'}
+ const selected={coat:'goldCoat',beard:'none',fur:'goldDeer',antlers:'large'}
+ assert.deepEqual(outfit({},0),defaults)
+ assert.deepEqual(outfit({beard:'none',antlers:'none'},0),{...defaults,beard:'none',antlers:'none'})
+ for(const total of [999,1000,9999,10000,99999,100000]){
+  const equipped=outfit(selected,total)
+  assert.equal(equipped.coat,total>=1000?'goldCoat':'redCoat')
+  assert.equal(equipped.antlers,total>=10000?'large':'regular')
+  assert.equal(equipped.fur,total>=100000?'goldDeer':'brownDeer')
+  assert.equal(equipped.beard,'none')
+ }
+ assert.deepEqual(outfit(defaults,100000),defaults)
+})
 
 test('letters keep one matching choice in both languages and respect the guest boundary',t=>{
  let seed=42

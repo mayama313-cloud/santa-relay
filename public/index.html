@@ -10,7 +10,9 @@
 <div class="kicker">✦　 CHRISTMAS　<span id="year"></span>　 ✦</div>
 <h1 data-t="gameTitle">爆速！サンタ便！</h1><div data-t="event"></div>
 </section>
-<section id="launch"><div id="proof"></div><small data-t="ready"></small><button class="primary" id="start" data-t="start"></button></section>
+<section id="launch"><div id="proof"></div><small data-t="ready"></small>
+<div id="launchButtons"><button class="primary" id="start" data-t="start"></button>
+<button id="skins" aria-haspopup="dialog" data-t="skins"></button></div></section>
 <section id="packing" hidden>
 <div class="kicker" data-t="workshop"></div>
 <strong data-t="pack"></strong>
@@ -83,5 +85,12 @@
 </nav>
 </aside>
 </main>
+<dialog id="wardrobe" aria-labelledby="skinTitle">
+<strong id="skinTitle" data-t="skins"></strong>
+<canvas id="outfit" width="920" height="380" aria-hidden="true"></canvas>
+<div id="skinProgress"></div>
+<div id="choices"></div>
+<form method="dialog"><button data-t="doneSkins" autofocus></button></form>
+</dialog>
 <div id="celebrate" hidden></div>
 <script type="module" src="game.js"></script></body></html>

@@ -14,8 +14,10 @@ function gift(r,x,y,z,i,s=1){
   r.rod(gold,2*s,x+side*10*s,y-23*s,z,x+side*12*s,y-15*s,z)
  }
 }
-function deer(r,x,y,t){
- const brown=0xb86137,tan=0xffd89b
+const suitColor=skin=>skin?.coat==='goldCoat'?gold:red
+function deer(r,x,y,t,skin){
+ const gilded=skin?.fur==='goldDeer'
+ const brown=gilded?0xffbf20:0xb86137,tan=0xffd89b
  for(const i of [-1,1])for(const side of [-1,1]){
   const a=x+i*20,b=a+i*8+side*10*sin(t),c=b+i*11,z=side*8
   r.rod(brown,4,a,y,z,b,y+14,z)
@@ -29,13 +31,22 @@ function deer(r,x,y,t){
  r.rod(red,13,x+24,y-18,0,x+28,y-25,0)
  r.ball(gold,x+38,y-17,0,5)
  for(const i of [-1,1]){
-  r.rod(tan,2.6,x+33,y-48,i*7,x+22,y-72,i*14)
-  r.rod(tan,2,x+28,y-59,i*10,x+12,y-65,i*14)
-  r.rod(tan,2,x+12,y-65,i*14,x+10,y-73,i*15)
-  r.rod(tan,2,x+26,y-63,i*12,x+31,y-72,i*14)
+  if(skin?.antlers!=='none'){
+   const size=skin?.antlers==='large'?2:1
+   const branch=(a,b,c,d,e,f)=>r.rod(tan,1.7+size*.7,
+    x+33+a*size,y-48+b*size,i*(7+c*size),x+33+d*size,y-48+e*size,i*(7+f*size))
+   branch(0,0,0,-11,-24,7)
+   branch(-5,-11,3,-21,-17,7)
+   branch(-21,-17,7,-23,-25,8)
+   branch(-7,-15,5,-2,-24,7)
+   if(size===2){
+    branch(-11,-24,7,-14,-31,14)
+    branch(-16,-15,6,-15,-23,11)
+   }
+  }
   r.ball(brown,x+28,y-44,i*12,10,5,6)
  }
- r.ball(0xcf7741,x+40,y-39,0,18,16,15)
+ r.ball(gilded?0xffda55:0xcf7741,x+40,y-39,0,18,16,15)
  r.ball(tan,x+53,y-33,0,12,9,11)
  for(const i of [-1,1]){
   r.ball(ink,x+47,y-42,i*13,3)
@@ -107,10 +118,10 @@ function house(r,k,height){
  }
  r.box(ink,0,9,0,28,2,28)
 }
-function hands(r,spread,y,z,holding){
+function hands(r,spread,y,z,holding,skin){
  for(const side of [-1,1]){
   const x=side*spread
-  r.rod(red,9,x*1.7,y+21,z+34,x,y+3,z+6)
+  r.rod(suitColor(skin),9,x*1.7,y+21,z+34,x,y+3,z+6)
   r.rod(white,10,x*1.14,y+7,z+12,x,y+2,z+5)
   r.ball(green,x,y,z,8,8,10)
   r.ball(0x1ba789,x-side*6,y-3,z-1,4,5,6)
@@ -118,7 +129,8 @@ function hands(r,spread,y,z,holding){
  }
 }
 
-function runaway(r,t,w,h,f){
+function runaway(r,t,w,h,f,gear){
+ const suit=suitColor(gear)
  // Cut to a side view so Santa's reaction is visible outside the cockpit.
  r.lens(w*.37,h*.5,f)
  const scale=Math.min(w/500,h/540)*600/f
@@ -135,14 +147,15 @@ function runaway(r,t,w,h,f){
  r.box(berry,-108,-19,0,15,32,62)
  r.ball(gold,-52,10,32,11,11,3)
  r.ball(berry,-87,-38,0,26,34,24)
- r.ball(red,-40,-25,0,25,31,24)
- r.ball(white,-37,-59,0,25,28,24)
- r.ball(skin,-33,-62,10,22,19,17)
- r.ball(white,-32,-47,13,21,18,16)
- r.ball(0x641334,-28,-47,28,5,7,3)
+ r.ball(suit,-40,-25,0,25,31,24)
+ r.ball(white,-37,-65,0,25,19,22)
+ r.ball(skin,-33,-62,10,22,23,17)
+ const beard=gear?.beard!=='none'
+ if(beard)r.ball(white,-32,-47,13,21,18,16)
+ r.ball(0x641334,-28,-47,beard?28:23,5,7,3)
  r.ball(0xf47a59,-28,-57,28,5)
- r.ball(red,-42,-85,0,23,20,20)
- r.rod(red,11,-47,-96,0,-69,-87,0)
+ r.ball(suit,-42,-85,0,23,20,20)
+ r.rod(suit,11,-47,-96,0,-69,-87,0)
  r.ball(white,-75,-84,0,9)
  r.ball(white,-38,-77,0,28,7,25)
  for(const side of [-1,1]){
@@ -150,14 +163,14 @@ function runaway(r,t,w,h,f){
   r.ball(white,eye,-65,26,6,7,4)
   r.ball(ink,eye+1,-65,30,2.8)
   const wave=side*sin(t*26),x=-40+side*(42-6*wave),y=-51-23*wave
-  r.rod(red,7,-40+side*15,-28,10,-40+side*33,-34-9*wave,14)
-  r.rod(red,7,-40+side*33,-34-9*wave,14,x,y,18)
+  r.rod(suit,7,-40+side*15,-28,10,-40+side*33,-34-9*wave,14)
+  r.rod(suit,7,-40+side*33,-34-9*wave,14,x,y,18)
   r.ball(white,x,y+4,18,9)
   r.ball(green,x,y-3,19,9)
   r.ball(0x70dfff,-40+side*49,-78+9*wave,16,3,6,3)
  }
- deer(r,90,4*sin(t*12),t*16)
- deer(r,198,6*cos(t*12),t*16+1)
+ deer(r,90,4*sin(t*12),t*16,gear)
+ deer(r,198,6*cos(t*12),t*16+1,gear)
 }
 function flightDeck(r,g,t,w,h,f,angle,frame){
  const fly=g.mode==='fly',packing=g.mode==='packing'
@@ -196,7 +209,7 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
   }
  }
  const span=Math.min(w*.245,f*.355)
- const ride=fly?(.475-.14*a)*h:packing?.5*h:eye-.025*h
+ const ride=fly?(.475-.14*a)*h:packing?.5*h:eye+(frame&&g.skin?.antlers==='large'?.035:-.025)*h
  const depth=225,scale=Math.min(.98,w/f*.8,(frame?.space??h)*1.56/f)
  const handY=fly?.654*h:packing?.72*h:eye+Math.min(h*.2,(frame?.space??h)*.47)
  const lift=(handY-eye)*63/f+sin(t*4)*.72
@@ -205,7 +218,7 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
   const x=side*span*depth/f
   const y=(ride-eye)*depth/f+sin(t*6+side)*4
   r.view(x,y,-depth,-PI/2+side*.09,0,scale)
-  deer(r,0,0,t*9+side)
+  deer(r,0,0,t*9+side,g.skin)
   r.view(0,0,0)
   for(const strap of [-1,1]){
    r.rod(gold,1.15,side*grip+strap*3,lift,-63,x+strap*12*scale,y-19*scale,-depth-24*scale)
@@ -231,7 +244,7 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
   r.box(gold,side*60,rim-11,-48,9,4,78)
   r.ball(gold,side*60,rim-12,-85,6)
  }
- hands(r,grip,lift,-63,false)
+ hands(r,grip,lift,-63,false,g.skin)
  return hud
 }
 
@@ -325,7 +338,7 @@ function bedroom(r,g,t,w,h,f){
  r.lens(w/2,horizon,f)
  r.view(0,0,0)
  if(holding)gift(r,0,y,-70,g.children[g.child].box,.54)
- hands(r,15+14*release,y+3,-68,true)
+ hands(r,15+14*release,y+3,-68,true,g.skin)
  return labels
 }
 
@@ -335,7 +348,7 @@ export function renderScene(r,g,t,w,h,d,angle,frame){
  const f=Math.min(w*.92,h*.81)
  // Work in CSS pixels for the HUD and supersample the projection only.
  if(g.mode==='room')return bedroom(r,g,t,w,h,f)
- if(g.mode==='miss')return runaway(r,t,w,h,f)
+ if(g.mode==='miss')return runaway(r,t,w,h,f,g.skin)
  return flightDeck(r,g,t,w,h,f,g.mode==='fly'?g.angle:angle,frame)
 }
 let layer,context,buffer,renderer

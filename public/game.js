@@ -1,11 +1,16 @@
-﻿import {draw} from './art.js'
+﻿import {draw,drawOutfit} from './art.js'
+import {rewards,required,outfit,showChoices} from './skins.js'
 import {duration,goals,stage,rank,pick,failure,flight,fly,walk,beginTrip,viewMovement,roomLayout} from './rules.js'
 import {household,guests} from './letters.js'
 const $=id=>document.getElementById(id)
 const g={mode:'title',weather:1,three:true}
+const wardrobe=$('wardrobe')
+let preferences={}
+try{preferences=outfit(JSON.parse(localStorage.santaSkins||'{}'),Infinity)}catch{}
+g.skin=outfit(preferences,0)
 let drag
 const keys=new Set()
-const navigable=()=>g.three&&['title','fly','room'].includes(g.mode)
+const navigable=()=>!wardrobe.open&&g.three&&['title','fly','room'].includes(g.mode)
 const clamp=(value,limit)=>Math.max(-limit,Math.min(limit,value))
 function resetCamera(){
  keys.clear()
@@ -90,8 +95,30 @@ async function request(path,body){
  if(!res.ok)throw Error(data.error||'network')
  return data
 }
+function showSkins(){
+ const n=world?.n
+ const progress=rewards.every(name=>required(name)<=n)?'allSkins':'skinProgress'
+ $('skinProgress').textContent=n==null?(down?d.offline:d.loading):tr(progress,{n:fmt(n)})
+ showChoices($('choices'),g.skin,n??0,d,value=>tr('skinLock',{n:fmt(value)}),selectSkin)
+}
+function selectSkin(slot,name){
+ if(required(name)>(world?.n??0))return
+ preferences[slot]=name
+ g.skin=outfit(preferences,world?.n??0)
+ try{localStorage.santaSkins=JSON.stringify(preferences)}catch{}
+ showSkins()
+}
+$('skins').onclick=()=>{
+ keys.clear()
+ $('choices').replaceChildren()
+ showSkins()
+ wardrobe.showModal()
+ refresh()
+}
 function display(){
  const n=world?.n,s=stage(n),next=goals[s]
+ g.skin=outfit(preferences,n??0)
+ if(wardrobe.open)showSkins()
  $('year').textContent=world?.year||new Date().getFullYear()
  $('world').innerHTML=n==null?(world?d.hidden:d.loading):tr(n===1?'countOne':'count',{n:'<b>'+fmt(n)+'</b>'})
  $('stage').textContent=n==null?'':next?tr('stage',{s:s+1}):d.done
@@ -120,6 +147,7 @@ async function celebrate(){
  while(celebrations.length){
  const i=celebrations.shift(),node=$('celebrate')
  node.innerHTML='✦ '+d.win+' ✦<b>'+tr('people',{n:fmt(goals[i])})+'</b>'+d.messages[i].join('<br>')
+ if(rewards[i])node.innerHTML+='<br>✦ '+tr('unlocked',{name:d[rewards[i]]})+' ✦'
  node.hidden=false
  ;[523,659,784,1047].forEach((n,i)=>setTimeout(()=>chime(n),i*120))
  await new Promise(resolve=>setTimeout(resolve,playing()?2100:4000))
@@ -241,6 +269,7 @@ gifts.forEach((button,i)=>button.onclick=()=>{
  $('item').textContent=d.items[g.item]
 })
 function start(){
+ if(wardrobe.open)return
  if(!['title','result'].includes(g.mode))return
  if(g.mode==='result'&&$('resultControls').inert)return
  for(let i=queue.length-1;i>=0;i--){
@@ -314,6 +343,7 @@ function press(){
  }
 }
 window.addEventListener('pointerdown',e=>{
+ if(wardrobe.open)return
  if(e.target.closest('button,a'))return
  if(g.three&&g.mode==='title'&&e.pointerType!=='mouse'){
   const t=performance.now()/1000
@@ -328,6 +358,7 @@ for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(
 })
 const movementCodes=['KeyW','KeyA','KeyS','KeyD']
 window.addEventListener('keydown',e=>{
+ if(wardrobe.open)return
  if(navigable()&&movementCodes.includes(e.code)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
   e.preventDefault()
   if(!e.repeat)keys.add(e.code)
@@ -432,6 +463,10 @@ $('share').onclick=async()=>{
  tab.location='https://x.com/intent/tweet?'+new URLSearchParams(data)
 }
 function frame(now){
+ if(wardrobe.open){
+  drawOutfit($('outfit'),g.skin,now/1000)
+  last=now;requestAnimationFrame(frame);return
+ }
  if(g.mode==='result'&&$('resultControls').inert)revealResult(now)
  if(g.mode==='packing'&&now-g.packStart>=2600)nextHouse()
  const dt=Math.max(0,Math.min(.1,(now-last)/1000))

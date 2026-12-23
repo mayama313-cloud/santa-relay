@@ -1,5 +1,6 @@
 import {paintScene} from './scene.js'
-const canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
+const canvas=document.querySelector('canvas')
+let c=canvas.getContext('2d'),skin={}
 let w,h,u,t
 const cream='#fff4d9',snow='#dff5ff',red='#dc233d',gold='#ffca59',dark='#17213d'
 function rect(x,y,a,b,color,r=0){
@@ -61,25 +62,27 @@ function house(x,y,s,k){
  })
 }
 function santa(step=0,panic=false){
+ const suit=skin.coat==='goldCoat'?'#ffbe21':red
  for(const i of [-1,1])line(dark,10,i*10,0,i*10+step*i,15,i*10+step*i+6,15)
  dot(-16,-23,21,'#7c283e',28)
- dot(0,-17,24,red,27)
+ dot(0,-17,24,suit,27)
  rect(-22,-12,45,7,dark);rect(8,-12,10,7,gold)
  rect(-23,-4,46,8,cream,4)
- dot(4,-44,20,cream,24);dot(10,-46,15,'#f8bb8a')
+ dot(2,-49,18,cream,16);dot(8,-45,17,'#f8bb8a',18)
  dot(15,-48,2,dark);dot(24,-43,5,'#ed735e')
- dot(8,-34,16,cream,13);dot(18,-37,3,'#ac4339')
- poly(red,-17,-60,-14,-79,-36,-68,-17,-88,3,-85,21,-60)
+ if(skin.beard!=='none')dot(8,-34,16,cream,13)
+ dot(18,-37,3,'#ac4339')
+ poly(suit,-17,-60,-14,-79,-36,-68,-17,-88,3,-85,21,-60)
  rect(-21,-65,45,10,cream,5);dot(-36,-68,7,cream)
  if(!panic){
-  line(red,12,-9,-26,6,-17,25,-24);dot(26,-24,7,'#236052')
+  line(suit,12,-9,-26,6,-17,25,-24);dot(26,-24,7,'#236052')
   return
  }
  dot(14,-48,6,cream);dot(15,-48,3,dark);dot(17,-34,5,'#63142c',7)
  for(const side of [-1,1]){
   const wave=side*Math.sin(t*26)
   const x=side*(39-6*wave),y=-43-21*wave
-  line(red,11,side*14,-20,side*30,-25-9*wave,x,y)
+  line(suit,11,side*14,-20,side*30,-25-9*wave,x,y)
   dot(x,y,8,'#236052')
   dot(side*48,-68+wave*9,3,'#82edff',6)
  }
@@ -91,16 +94,25 @@ function sled(x,y,s,panic=false){
  line(gold,3,-32,-23,25,-5,128,-22,238,-22)
  for(let j=0;j<2;j++)at(103+j*107,Math.sin(t*6+j)*5,.94,()=>{
  const stride=Math.sin(t*9+j)*12
+ const gilded=skin.fur==='goldDeer'
+ const fur=gilded?'#ffbf20':'#b46239'
  for(let i of [-1,1])for(let a of [-1,1]){
  let b=i*25+a*stride
- line(a===1?'#9a4a32':'#613248',7,i*20,0,b,12,b+i*18,22)
+ line(gilded?(a===1?'#ffcd38':'#b37416'):a===1?'#9a4a32':'#613248',7,i*20,0,b,12,b+i*18,22)
  line(dark,7,b+i*18,22,b+i*22,23)
  }
- dot(-34,-12,9,cream,5);dot(0,-5,35,'#b46239',17)
- line('#b46239',21,22,-10,35,-36)
- line('#fee3ae',5,34,-48,22,-60,22,-77)
- line('#fee3ae',4,26,-56,10,-62,6,-73)
- dot(23,-44,12,'#874031',6);dot(40,-39,17,'#c47441',15)
+ dot(-34,-12,9,cream,5);dot(0,-5,35,fur,17)
+ line(fur,21,22,-10,35,-36)
+ if(skin.antlers!=='none')at(34,-48,skin.antlers==='large'?1.95:1,()=>{
+  line('#fee3ae',4,0,0,-12,-12,-12,-29)
+  line('#fee3ae',3,-8,-8,-24,-14,-28,-25)
+  if(skin.antlers==='large'){
+   line(cream,2,-12,-19,-5,-26,-5,-33)
+   line(cream,2,-23,-14,-20,-24)
+  }
+ })
+ dot(23,-44,12,gilded?'#df9419':'#874031',6);dot(40,-39,17,gilded?'#ffda55':'#c47441',15)
+ if(gilded){star(-11,-9,6);star(1,-4,4)}
  dot(51,-34,12,'#ffcd86',8);dot(46,-43,3,dark);dot(62,-36,6,red)
  glow(62,-36,20,'#ff5633aa');line(red,7,17,-29,36,-16);dot(30,-17,5,gold)
  })
@@ -293,7 +305,20 @@ function runaway(g){
  }else sled(0,0,scale*(.51+.49*zoom),true)
  c.restore()
 }
+export function drawOutfit(preview,equipped,seconds){
+ const previous=c
+ c=preview.getContext('2d')
+ try{
+  t=seconds;skin=equipped
+  c.setTransform(2,0,0,2,0,0)
+  c.clearRect(0,0,460,190)
+  c.lineCap=c.lineJoin='round'
+  for(let i=0;i<28;i++)star(rnd(i)*460,rnd(i+53)*190,2+Math.sin(i+t*3))
+  sled(162,129+3*Math.sin(t*3),.9)
+ }finally{c=previous}
+}
 export function draw(g,seconds){
+ skin=g.skin||{}
  t=seconds;w=innerWidth;h=innerHeight;u=Math.min(w/500,h/650)
  const d=Math.min(2,devicePixelRatio)
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=w*d;canvas.height=h*d}
