@@ -22,6 +22,7 @@ h1:lang(en){font-size:min(8.2vw,12.5vh)}
 small,#hint{background:#061932cd;padding:.25em 1em;border-radius:20px;display:inline-block}
 aside,#result{width:min(94vw,580px);background:linear-gradient(115deg,#0d264bf5,#081a37f5);border:1px solid #98bbd872;border-radius:22px;padding:16px 24px;box-shadow:0 12px 45px #03102c80}
 #world b,#rank,#time,#left{color:#ffdb82}
+#goal{color:#ffdb82;font-weight:800;text-wrap:balance;line-height:1.35}
 #world b{font-size:1.45em;font-variant-numeric:tabular-nums}
 #world:before{content:"🌐 ";font-size:.95em}
 .track{height:7px;margin:10px 0;background:#39506a;border-radius:8px;overflow:hidden}

@@ -18,7 +18,7 @@
   "refresh": "Reconnect",
   "world": "Worldwide",
   "count": "Gifts delivered to {n} children!",
-  "goal": "Next goal: {g}",
+  "goal": "Players worldwide share one goal — gifts for {g} children!",
   "left": "{r} to go!",
   "stage": "Stage {s} / 5",
   "done": "All goals reached!",
