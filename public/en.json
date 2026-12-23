@@ -40,6 +40,8 @@
   "childProgress": "Child {i} of {n}",
   "returnWalk": "← Hold to return to the tree",
   "walk": "Hold to walk · Release when awake",
+  "moveLeft": "← Press A to move left",
+  "moveRight": "Press D to move right →",
   "stop": "Awake! Release now!",
   "key": "Tap / Space",
   "mouseKeys": "Mouse to look · WASD to move · Space for action",

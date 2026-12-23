@@ -1,5 +1,5 @@
 ﻿import {draw} from './art.js'
-import {duration,goals,stage,rank,pick,failure,flight,fly,walk,beginTrip} from './rules.js'
+import {duration,goals,stage,rank,pick,failure,flight,fly,walk,beginTrip,viewMovement,roomLayout} from './rules.js'
 import {household,guests} from './letters.js'
 const $=id=>document.getElementById(id)
 const g={mode:'title',weather:1,three:true}
@@ -375,9 +375,9 @@ function tick(now,dt,forward,side){
   g.delivered=0;g.returning=true;g.walk=0
  }
  }else{
- walk(g,dt,held,forward,side)
+ walk(g,dt,held,forward,side,roomLayout(g,innerWidth,innerHeight))
  if(g.noise>=1)return miss(2)
- if(g.walk>=1){
+ if(g.walk>=1&&Math.abs(g.strafe)<=50){
  if(g.returning){
   held=false
   if(g.child+1===g.children.length){
@@ -398,7 +398,8 @@ function tick(now,dt,forward,side){
  $('scene').textContent=g.mode==='room'?childProgress(g.child)+' · '+g.children[g.child].name[lang]:d.names[g.house]+' · '+d.weather[g.weather]
  const flightHint=g.three?'flight3D':'flight'
  const returnHint=g.three?'return3D':'returnWalk'
- $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':flightHint:g.awake?'stop':g.returning?returnHint:'walk']
+ const walkHint=g.walk>=1&&Math.abs(g.strafe)>50?(g.strafe>0?'moveLeft':'moveRight'):g.returning?returnHint:'walk'
+ $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':flightHint:g.awake?'stop':walkHint]
 }
 function post(h){
  const n=world.n,next=goals[stage(n)]
@@ -436,9 +437,10 @@ function frame(now){
  const dt=Math.max(0,Math.min(.1,(now-last)/1000))
  const forward=keys.has('KeyW')-keys.has('KeyS'),side=keys.has('KeyD')-keys.has('KeyA')
  if(g.three&&(g.mode==='title'||g.mode==='fly')){
-  const step=dt*50/Math.max(1,Math.hypot(forward,side))
-  g.seatX=clamp(g.seatX+step*side,18)
-  g.seatZ=clamp(g.seatZ+step*forward,14)
+  const yaw=g.angle?.yaw??(g.mode==='title'?.017*Math.sin(now*.00068):0)
+  const motion=viewMovement(yaw,forward,side)
+  g.seatX=clamp(g.seatX+dt*50*motion.right,18)
+  g.seatZ=clamp(g.seatZ+dt*50*motion.forward,14)
  }
  if(playing())tick(now,dt,forward,side)
  if(g.mode==='letter'&&run.started){

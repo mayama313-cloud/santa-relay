@@ -40,6 +40,8 @@
   "childProgress": "この家の子供　{i} / {n}人",
   "returnWalk": "← 長押しでツリーに戻る",
   "walk": "長押しで歩く ・ 起きたら離す",
+  "moveLeft": "← Aで左へ移動",
+  "moveRight": "Dで右へ移動 →",
   "stop": "起きた！ 手を離して！",
   "key": "タップ / スペース",
   "mouseKeys": "マウスで視点移動 · WASDで移動 · スペースで操作",

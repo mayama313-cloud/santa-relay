@@ -1,4 +1,5 @@
 import {Renderer} from './renderer.js'
+import {roomLayout} from './rules.js'
 const red=0xed2542,berry=0x9b1c39,gold=0xffc348,white=0xfff4db,ink=0x18203b,green=0x138574,skin=0xffbd89
 const {sin,cos,PI}=Math
 
@@ -264,14 +265,12 @@ function bedroom(r,g,t,w,h,f){
  const progress=g.returning?1-g.walk:Math.min(1,g.walk)
  const stride=g.moving?sin(t*12):0
  const sway=g.moving?cos(t*6)*2:0
- const spacing=207,centre=(g.children.length-1)/2
- const focus=(g.child-centre)*spacing
- const start=g.children.length===1?380:Math.max(410,300*centre*f/w+300)
+ const {spacing,centre,start,endX,yaw}=roomLayout(g,w,h)
  const distance=start+(142-start)*progress
  const height=115+stride*1.6
  const horizon=h*.31-41*f/distance+progress*h*.08
- r.lens(w/2,horizon,f,g.angle?.yaw,g.angle?.pitch)
- const cameraX=focus*progress+sway+(g.strafe||0)
+ r.lens(w/2,horizon,f,yaw,g.angle?.pitch)
+ const cameraX=endX*progress+sway+(g.strafe||0)
  const view=x=>r.view(x-cameraX,height,-distance)
  view(0)
  const span=2600

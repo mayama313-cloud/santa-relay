@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {api,config} from '../worker.js'
 import {database,serve} from '../local.js'
-import {flight,fly,walk,rank,stage,house,failure,duration} from '../public/rules.js'
+import {flight,fly,walk,rank,stage,house,failure,duration,roomLayout,viewMovement} from '../public/rules.js'
 const base=Date.parse('2026-12-20')
 function fixture(opts={}){
  const env={DB:database()}
@@ -61,6 +61,25 @@ test('ranks, goals, variety, boots, boost, sack and logs',()=>{
  assert.ok(runs[1].progress>runs[0].progress)
  assert.ok(runs[2].noise<runs[0].noise)
  assert.ok(runs[3].walk>runs[0].walk)
+})
+test('WASD follows the camera on both legs, including off-centre beds',()=>{
+ for(const child of [0,1,2])for(const returning of [false,true]){
+  const g={children:[{},{},{}],child,returning,walk:.5,strafe:0,elapsed:0,angle:{yaw:.35,pitch:.2}}
+  const layout=roomLayout(g,960,720)
+  const progress=()=>returning?1-g.walk:g.walk
+  const position=()=>[layout.endX*progress()+g.strafe,layout.depth*progress()]
+  for(const [forward,side] of [[1,0],[-1,0],[0,1],[0,-1],[1,1]]){
+   const [x,z]=position()
+   walk(g,.05,false,forward,side,layout)
+   const [X,Z]=position(),dx=X-x,dz=Z-z
+   const {yaw}=layout,c=Math.cos(yaw),s=Math.sin(yaw)
+   const step=.05*layout.length/2.55/Math.hypot(forward,side)
+   assert.ok(Math.abs(dx*c+dz*s-side*step)<1e-9)
+   assert.ok(Math.abs(dz*c-dx*s-forward*step)<1e-9)
+  }
+ }
+ assert.ok(viewMovement(-.2,1,0).right>0)
+ assert.ok(viewMovement(.2,1,0).right<0)
 })
 test('WASD walking respects direction, boundaries and footstep noise',()=>{
  const g={item:2}
