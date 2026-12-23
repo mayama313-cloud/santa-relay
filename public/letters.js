@@ -36,16 +36,23 @@ const countries=[
 ]
 export const guests={hikakin:pair('ヒカキン','HIKAKIN'),seikin:pair('セイキン','SEIKIN')}
 
-export function makeLetter(preview){
- const guest=preview|| (Math.random()<.015?choose(Object.values(guests)):null)
- const {country,names,treats}=guest?countries[0]:choose(countries)
+export function makeLetter(preview,siblings=[]){
+ const guest=!siblings.length&&(preview|| (Math.random()<.015?choose(Object.values(guests)):null))
+ const {country,names,treats}=siblings.length?countries.find(c=>c.country===siblings[0].country):guest?countries[0]:choose(countries)
  const age=3+pick(10)
  const groups=age<=5?[plush,books]:age<=8?[books,art]:[art,kits]
  const options=[...choose(guest?groups:[...groups,treats])]
- const wish=choose(options)
+ const wish=choose(options.filter(option=>!siblings.some(s=>s.wish===option)))
  for(let i=options.length-1;i>0;i--){
   const j=pick(i+1)
   ;[options[i],options[j]]=[options[j],options[i]]
  }
- return {name:guest||choose(names),country,age,wish,options}
+ const name=guest||choose(names.filter(n=>!siblings.some(s=>s.name===n)))
+ return {name,country,age,wish,options}
+}
+export function household(preview){
+ const roll=Math.random(),count=roll<.6?1:roll<.9?2:3
+ const children=[]
+ while(children.length<count)children.push(makeLetter(preview,children))
+ return children
 }

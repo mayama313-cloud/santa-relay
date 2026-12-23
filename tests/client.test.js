@@ -1,9 +1,11 @@
 ﻿import test from 'node:test'
 import assert from 'node:assert/strict'
+import {Renderer} from '../public/renderer.js'
+import {renderScene} from '../public/scene.js'
 import {readFileSync} from 'node:fs'
 import {database} from '../local.js'
 import {api} from '../worker.js'
-import {makeLetter,guests} from '../public/letters.js'
+import {makeLetter,guests,household} from '../public/letters.js'
 
 test('letters keep one matching choice in both languages and respect the guest boundary',t=>{
  let seed=42
@@ -34,6 +36,16 @@ test('letters keep one matching choice in both languages and respect the guest b
  }
 })
 
+test('siblings share a country and have distinct letters',t=>{
+ for(const [roll,count] of [[.5,1],[.7,2],[.95,3]]){
+  t.mock.method(Math,'random',()=>roll)
+  const kids=household()
+  assert.equal(kids.length,count)
+  for(const key of ['name','wish','country'])assert.equal(new Set(kids.map(k=>k[key].en)).size,key==='country'?1:count)
+  Math.random.mock.restore()
+ }
+})
+
 test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localization and X',async t=>{
  const env={DB:database()}
  let now=0,frame,lost=true,tab={},drops=0
@@ -41,7 +53,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const noop=()=>{}
  const ctx=new Proxy({},{get:()=>()=>({addColorStop:noop})})
  for(const [,id] of readFileSync('public/index.html','utf8').matchAll(/id="(\w+)"/g))
- nodes[id]={focus:noop,style:{},animate:noop,getContext:()=>ctx}
+ nodes[id]={setAttribute(k,v){this[k]=v},focus:noop,style:{},animate:noop,getContext:()=>ctx}
  nodes.bgm.paused=true
  nodes.bgm.pause=()=>{nodes.bgm.paused=true}
  nodes.bgm.play=async()=>{nodes.bgm.paused=false}
@@ -50,8 +62,15 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  assert.deepEqual(Object.keys(ja),Object.keys(en))
  for(const key of Object.keys(ja))if(Array.isArray(ja[key]))assert.equal(ja[key].length,en[key].length)
  const origin='http://localhost'
+ let frames3D=0
+ const layer={getContext:()=>({
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+  putImageData:({data})=>{assert.ok(data.some(v=>v));frames3D++}
+ })}
+ nodes.title.getBoundingClientRect=()=>({bottom:165})
+ nodes.launch.getBoundingClientRect=()=>({top:500})
  const globals={
- document:{documentElement:{},body:{classList:{toggle:noop}},querySelector:()=>nodes.sky,
+ document:{createElement:()=>layer,documentElement:{},body:{classList:{toggle:noop}},querySelector:()=>nodes.sky,
  querySelectorAll:()=>[],getElementById:id=>nodes[id]},
  location:{origin},sessionStorage:{},localStorage:{},devicePixelRatio:1,innerWidth:390,innerHeight:844,
  window:{addEventListener:(k,v)=>events[k]=v,open:()=>tab},
@@ -67,6 +86,17 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  t.mock.method(performance,'now',()=>now);t.mock.method(Math,'random',()=>.5)
  const settle=async()=>{for(let j=0;j<30;j++)await Promise.resolve()}
  await import('../public/game.js')
+ assert.equal(nodes.view3['aria-pressed'],'true')
+ frame(now)
+ events.pointerdown({target:{closest:()=>false},pointerId:1,clientX:10,clientY:12})
+ events.pointermove({pointerId:1,clientX:250,clientY:180})
+ frame(now)
+ events.pointerup()
+ assert.equal(frames3D,2)
+ nodes.view2.onclick()
+ frame(now)
+ assert.equal(frames3D,2)
+ assert.equal(nodes.view2['aria-pressed'],'true')
  await settle()
  assert.equal(nodes.bgm.paused,false)
  nodes.sound.onclick()
@@ -75,6 +105,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  const tap=()=>events.pointerdown({target:{closest:()=>false}})
  const release=()=>events.pointerup()
  function chooseGift(correct=true){
+  if(!nodes.packing.hidden)nodes.skip.onclick()
   assert.equal(nodes.note.hidden,false)
   assert.equal(nodes.gifts.hidden,true)
   const wish=nodes.wish.textContent
@@ -87,14 +118,17 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  }
  step()
  nodes.start.onclick()
+ assert.equal(nodes.packing.hidden,false)
+ for(let i=0;i<52;i++)step()
  assert.equal(nodes.letter.hidden,false)
  chooseGift(false)
  assert.ok(nodes.log.textContent.includes(ja.reasons[4]))
  assert.equal(drops,0)
  nodes.again.onclick();chooseGift();await settle()
+ assert.equal(nodes.item.textContent,ja.items[2])
  for(let i=0;i<900;i++){
  if(!nodes.letter.hidden)chooseGift()
- if(nodes.hint.textContent===ja.walk||nodes.hint.textContent===ja.flight)tap()
+ if(nodes.hint.textContent===ja.walk||nodes.hint.textContent===ja.returnWalk||nodes.hint.textContent===ja.flight)tap()
  else release()
  step()
  if(nodes.retry.hidden===false){
@@ -107,7 +141,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  assert.equal(nodes.result.hidden,false)
  assert.equal(nodes.banner.textContent,ja.success)
  assert.ok(drops>4)
- assert.equal(nodes.total.textContent,(drops-1)+'軒')
+ assert.equal(nodes.total.textContent,(drops-1)+'人')
  assert.match(nodes.world.innerHTML,new RegExp('>'+(drops-1)+'<'))
  await nodes.lang.onclick()
  assert.equal(nodes.banner.textContent,en.success)
@@ -116,7 +150,7 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  assert.equal(url.origin,'https://x.com')
  assert.equal(url.searchParams.has('url'),false)
  assert.equal(url.pathname,'/intent/tweet')
- assert.ok(url.searchParams.get('text').includes('Homes: '+(drops-1)))
+ assert.ok(url.searchParams.get('text').includes('Children: '+(drops-1)))
  assert.ok(url.searchParams.get('text').includes('reached '+(drops-1)+' children'))
  location.origin='https://santa.example'
  await nodes.share.onclick()
@@ -137,7 +171,55 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  tap()
  for(let i=0;i<38;i++)step()
  assert.ok(nodes.log.textContent.includes(en.reasons[2]))
+
+ nodes.view3.onclick()
+ nodes.again.onclick()
+ step()
+ Math.random.mock.mockImplementationOnce(()=>.95)
+ nodes.skip.onclick()
+ for(let i=1;i<=3;i++){
+  assert.equal(nodes.childProgress.textContent,'Child '+i+' of 3')
+  assert.equal(nodes.play.hidden,true)
+  chooseGift()
+ }
+ let flights=0,returns=0,previous=''
+ for(let i=0;i<850&&nodes.letter.hidden;i++){
+  step()
+  const hint=nodes.hint.textContent
+  if(hint===en.flight&&previous!==hint)flights++
+  if(hint===en.delivered&&previous!==hint)returns++
+  if([en.flight,en.walk,en.returnWalk].includes(hint))tap()
+  else release()
+  previous=hint
+  await settle()
+ }
+ assert.ok(frames3D>300)
+ assert.equal(flights,1)
+ assert.equal(returns,3)
+ assert.equal(nodes.score.textContent,'3 children')
+ assert.equal(nodes.letter.hidden,false)
+ assert.equal(previous,en.returnWalk)
+
 })
 
 
 
+
+test('3D title keeps the sleigh within the available vertical space while orbiting',()=>{
+ for(const [w,h,center,space] of [[390,844,340,315],[1440,900,396,255],[320,568,230,90]]){
+  const d=.5
+  const r=new Renderer(w*d,h*d,new Uint8Array(w*h))
+  for(let i=0;i<24;i++)for(let j=-3;j<=3;j++){
+   const angle={yaw:i*Math.PI/12,pitch:j*Math.PI/6}
+   renderScene(r,{mode:'title'},1,w,h,d,angle,{center,space})
+   let count=0
+   for(let p=0;p<r.depth.length;p++){
+    if(r.depth[p]<-500*d)continue // Exclude distant trees and sky.
+    count++
+    const y=Math.floor(p/r.width)/d
+    assert.ok(Math.abs(y-center)<=space/2+4)
+   }
+   assert.ok(count>20)
+  }
+ }
+})

@@ -1,10 +1,26 @@
 ﻿import {draw} from './art.js'
-import {duration,goals,stage,rank,pick,failure,flight,fly,walk} from './rules.js'
-import {makeLetter,guests} from './letters.js'
+import {duration,goals,stage,rank,pick,failure,flight,fly,walk,beginTrip} from './rules.js'
+import {household,guests} from './letters.js'
 const $=id=>document.getElementById(id)
-const g={mode:'title',weather:1}
+const g={mode:'title',weather:1,three:true}
+let drag
+function setView(three){
+ g.three=three
+ g.angle=drag=null
+ $('view2').setAttribute('aria-pressed',String(!three))
+ $('view3').setAttribute('aria-pressed',String(three))
+ document.body.classList.toggle('orbit',three&&g.mode==='title')
+}
+$('view2').onclick=()=>setView(false)
+$('view3').onclick=()=>setView(true)
+setView(true)
+window.addEventListener('pointermove',e=>{
+ if(!drag||drag.id!==e.pointerId||g.mode!=='title')return
+ g.angle={yaw:drag.yaw-(e.clientX-drag.x)*.011,
+  pitch:Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*.011))}
+})
 let lang=localStorage.lang==='en'?'en':'ja',d
-let world=null,down=false,held=false,sound=true,audio,last=0,run,reason,logs={},notice='',noticeUntil=0
+let world=null,down=false,held=false,sound=true,audio,last=0,run,reason,logs={}
 const preview=Object.values(guests).find(name=>name.en.toLowerCase()===new URLSearchParams(location.search).get('preview'))
 const queue=preview?[]:JSON.parse(sessionStorage.pending||'[]')
 const save=()=>sessionStorage.pending=JSON.stringify(queue.filter(r=>r.token&&r.score>r.confirmed),['token','score','confirmed','error'])
@@ -153,21 +169,30 @@ async function register(r){
 }
 function screen(mode){
  g.mode=mode
- for(const id of ['title','launch','letter','play','result'])$(id).hidden=id==='play'?!playing():id==='launch'?mode!=='title':id!==mode
+ setView(g.three)
+ for(const id of ['title','launch','packing','letter','play','result'])$(id).hidden=id==='play'?!playing():id==='launch'?mode!=='title':id!==mode
  document.body.classList.toggle('playing',playing())
  document.body.classList.toggle('reading',mode==='letter')
  held=false;status()
 }
 const gifts=[$('gift1'),$('gift2'),$('gift3')]
+function childProgress(index){
+ return tr('childProgress',{i:index+1,n:g.children.length})
+}
 function renderLetter(){
- const {country,age,name,wish,options}=run.letter
+ const {country,age,name,wish,options}=g.children[g.child]
+ $('childProgress').textContent=childProgress(g.child)
  $('sender').textContent=tr('sender',{country:country[lang],age})
  $('signature').textContent=tr('signature',{name:name[lang]})
  $('wish').textContent=tr('wish',{gift:wish[lang]})
  options.forEach((option,i)=>$('label'+(i+1)).textContent=option[lang])
 }
+function nextHouse(){
+ g.children=household(preview)
+ g.child=0
+ nextLetter()
+}
 function nextLetter(){
- run.letter=makeLetter(preview)
  $('note').hidden=false
  $('openGifts').hidden=false
  $('gifts').hidden=true
@@ -185,28 +210,37 @@ gifts.forEach((button,i)=>button.onclick=()=>{
  if(g.mode!=='letter'||$('gifts').hidden)return
  const now=performance.now()
  if(run.started&&now>=g.end)return finish(null)
- if(run.letter.options[i]!==run.letter.wish)return finish(4)
+ const letter=g.children[g.child]
+ if(letter.options[i]!==letter.wish)return finish(4)
+ letter.box=i
  if(!run.started){
   run.started=true
   g.end=now+duration*1000
   if(!preview){run.starting=true;register(run)}
  }
+ if(g.child+1<g.children.length){
+  g.child++;chime(784);nextLetter();$('openGifts').focus();return
+ }
  last=now
  flight(g);screen('fly');chime(659)
+ $('item').textContent=d.items[g.item]
 })
 function start(){
- if(playing()||g.mode==='letter')return
+ if(!['title','result'].includes(g.mode))return
  for(let i=queue.length-1;i>=0;i--){
  const r=queue[i]
  if(!r.token||r.confirmed===r.score)queue.splice(i,1)
  }
  audio??=new AudioContext();audio.resume()
  run={score:0,confirmed:0}
- g.weather=pick(6);g.item=-1
- reason=null;notice=''
- nextLetter()
+ g.weather=pick(6);g.item=pick(4)
+ reason=null
+ g.packStart=performance.now()
+ screen('packing')
+ chime(523)
  syncMusic()
 }
+$('skip').onclick=()=>{if(g.mode==='packing')nextHouse()}
 $('start').onclick=$('again').onclick=start
 $('home').onclick=()=>{run=null;g.weather=1;screen('title');syncMusic();refresh()}
 function result(){
@@ -214,7 +248,7 @@ function result(){
  $('copy').textContent=d.copy
  $('draft').hidden=true
  $('banner').textContent=reason?d.fail:d.success
- $('total').textContent=tr(run.score===1?'homeOne':'houses',{n:run.score})
+ $('total').textContent=tr(run.score===1?'childOne':'children',{n:run.score})
  $('rank').textContent='✦ '+d.ranks[i]+' ✦'
  $('log').textContent=reason?d.reasons[reason.index]+' · '+d[reason.key][reason.line]:''
  $('result').style.borderColor=reason?'#db8899':'#ffda84'
@@ -229,10 +263,9 @@ function finish(index){
  }else{chime(784);setTimeout(()=>chime(1047),180)}
  screen('result');result();refresh()
 }
-function flash(key){notice=key;noticeUntil=performance.now()+1100}
 function miss(index){
  if(g.item!==3)return finish(index)
- g.item=-1;flash('saved');chime(440)
+ g.item=-1;g.savedAt=performance.now();$('item').textContent='';chime(440)
  if(index===2){g.noise=0;held=false;g.wakeAt=g.elapsed+1.5}
  else {g.locked=Math.max(.001,g.progress);g.alt=g.target}
 }
@@ -244,10 +277,22 @@ function press(){
  g.locked=Math.max(.001,g.progress);chime(880)
  }
 }
-window.addEventListener('pointerdown',e=>{if(!e.target.closest('button'))press()})
-for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>held=false)
+window.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button,a'))return
+ if(g.three&&g.mode==='title'){
+  const t=performance.now()/1000
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:g.angle?.yaw??(.51+.23*Math.sin(t*.68)),
+   pitch:g.angle?.pitch??(.18+.08*Math.cos(t*.73))}
+ }
+ press()
+})
+for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{held=false;drag=null})
 window.addEventListener('keydown',e=>{
  if(!e.repeat)resumeTitleMusic(e)
+ if(e.target.closest('#views')&&e.code==='Space'&&!playing())return
+ if(g.mode==='packing'&&e.code==='Space'&&!e.repeat&&!e.target.closest('button')){
+  e.preventDefault();nextHouse();return
+ }
  if(g.mode==='letter'){
   if(e.repeat)return
   if(!$('gifts').hidden&&/^[123]$/.test(e.key))gifts[Number(e.key)-1].click()
@@ -269,24 +314,32 @@ function tick(now,dt){
  g.mode='room';g.awake=false;held=false;chime(523)
  }
  }else if(g.delivered){
- if(now>=g.delivered)return nextLetter()
+ if(now>=g.delivered){
+  g.delivered=0;g.returning=true;g.walk=0
+ }
  }else{
  walk(g,dt,held)
  if(g.noise>=1)return miss(2)
  if(g.walk>=1){
+ if(g.returning){
+  held=false
+  if(g.child+1===g.children.length){
+   g.item=g.house===5?3:pick(4)
+   return nextHouse()
+  }
+  g.child++;beginTrip(g);chime(659)
+ }else{
  run.score++
  if(!preview){save();flush()}
  chime(988)
- g.item=g.house===5?3:pick(4)
- flash(g.house===5?'rare':'boost')
  g.delivered=now+420;g.moving=false;g.awake=false;held=false
  }
  }
+ }
  $('time').textContent=Math.ceil(remain)+'s'
- $('score').textContent=tr(run.score===1?'homeOne':'houses',{n:run.score})
- $('scene').textContent=d.names[g.house]+' · '+d.weather[g.weather]
- $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':'flight':g.awake?'stop':'walk']
- $('item').textContent=notice&&now<noticeUntil?d[notice]:d.items[g.item]||''
+ $('score').textContent=tr(run.score===1?'childOne':'children',{n:run.score})
+ $('scene').textContent=g.mode==='room'?childProgress(g.child)+' · '+g.children[g.child].name[lang]:d.names[g.house]+' · '+d.weather[g.weather]
+ $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':'flight':g.awake?'stop':g.returning?'returnWalk':'walk']
 }
 function post(h){
  const n=world.n,next=goals[stage(n)]
@@ -319,6 +372,7 @@ $('share').onclick=async()=>{
  tab.location='https://x.com/intent/tweet?'+new URLSearchParams(data)
 }
 function frame(now){
+ if(g.mode==='packing'&&now-g.packStart>=2600)nextHouse()
  if(playing())tick(now,Math.max(0,Math.min(.1,(now-last)/1000)))
  if(g.mode==='letter'&&run.started){
   if(now>=g.end)finish(null)

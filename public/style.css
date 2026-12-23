@@ -14,24 +14,25 @@ header button,#home,#sync button{font-size:14px;padding:.4em 1em}
 .kicker,#banner{letter-spacing:.24em;font-size:.78em;color:#ffda89}
 h1,h2{font:bold italic min(15vw,13vh)/1 Georgia,serif;margin:.06em 0 .12em;letter-spacing:-.06em;text-shadow:0 .045em #a11d35,0 .08em #571935,0 .15em .25em #061334}
 #title{padding:0 8px;max-width:100%}
-h1{padding:0 .19em;line-height:1.15;margin:0;font-size:min(14.8vw,12.5vh)}
+h1{padding:0 .19em;line-height:1.15;margin:0;font-size:min(11.4vw,12.5vh)}
+h1:lang(en){font-size:min(8.2vw,12.5vh)}
 #copy{font-size:14px;margin-top:14px}
 #draft{width:100%;font:inherit;font-size:14px;user-select:text}
 #launch{margin-top:auto;margin-bottom:3.5vh;display:grid;justify-items:center;gap:9px}
-small,#hint,#item{background:#061932cd;padding:.25em 1em;border-radius:20px;display:inline-block}
+small,#hint{background:#061932cd;padding:.25em 1em;border-radius:20px;display:inline-block}
 aside,#result{width:min(94vw,580px);background:linear-gradient(115deg,#0d264bf5,#081a37f5);border:1px solid #98bbd872;border-radius:22px;padding:16px 24px;box-shadow:0 12px 45px #03102c80}
-#world b,#rank,#time,#left,#item{color:#ffdb82}
+#world b,#rank,#time,#left{color:#ffdb82}
 #world b{font-size:1.45em;font-variant-numeric:tabular-nums}
 #world:before{content:"🌐 ";font-size:.95em}
 .track{height:7px;margin:10px 0;background:#39506a;border-radius:8px;overflow:hidden}
 #bar{height:100%;background:linear-gradient(90deg,#30c7bb,#ffda77);transition:width .6s}
 #stats,#actions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
-#stats,#sync,#connection,#scene,#item{font-size:.78em;color:#cde7ff}
+#stats,#sync,#connection,#scene{font-size:.78em;color:#cde7ff}
 #sync:not(:empty),#connection:not(:empty){margin-top:4px}
 #play{flex:1}
 body.playing{touch-action:none}
 .playing main{padding:2vh 0}
-.playing header,.playing #creator{display:none}
+.playing header>button,.playing #creator{display:none}
 #creator{display:flex;align-items:center;gap:8px;border-top:1px solid #98bbd847;margin-top:10px;padding-top:10px;font-size:13px}
 #creator div{text-align:left;margin-right:auto;line-height:1.4}
 #creator strong{display:block;color:#ffdb82;font-size:14px}
@@ -48,7 +49,11 @@ body.playing{touch-action:none}
 #hud,#cue{position:absolute;left:50%;transform:translateX(-50%);width:98%}
 #time{font-size:1.6em}
 #cue{top:66%;display:flex;align-items:center;flex-direction:column;gap:3px}
-#item:empty{display:none}
+#item{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#packing{margin-top:6svh;flex:1}
+#packing strong{display:block;font-size:min(6.5vw,4.5svh);margin:.3em 0}
+#skip{position:absolute;right:4%;bottom:5svh;font-size:14px}
+body:has(#packing:not([hidden])) aside{display:none}
 #result{margin:auto;padding:3vh 18px;max-height:64svh;overflow:auto}
 h2{font:900 min(9vh,15vw)/1.3 system-ui;letter-spacing:0}
 #rank{font-size:1.55em}
@@ -83,3 +88,11 @@ h2{font:900 min(9vh,15vw)/1.3 system-ui;letter-spacing:0}
 #gifts button:hover{background:#ffffff12;transform:none}
 #gifts button:focus-visible{outline:3px solid #ffda84}
 @media(max-height:730px){#letter{gap:7px}#letter article{padding:.6em 1em}#wish{margin:.35em 0}#gifts{gap:4px}}
+#views{display:flex;background:#081c3ce6;border-radius:40px;border:1px solid #9fcde866;padding:2px}
+#views button{padding:.22em .85em;background:transparent;border:0}
+#views [aria-pressed=true]{color:#152849;background:#ffda86}
+.orbit main{touch-action:none;cursor:grab}
+.orbit main:active{cursor:grabbing}
+.orbit aside,.orbit #launch,.orbit #title{cursor:auto}
+.playing #views button{font-size:12px;padding:.3em .7em}
+@media(max-width:420px){.playing header{top:1%;right:1%}.playing #views button{padding:.3em .5em}}

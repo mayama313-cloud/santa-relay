@@ -1,3 +1,4 @@
+import {paintScene} from './scene.js'
 const canvas=document.querySelector('canvas'), c=canvas.getContext('2d')
 let w,h,u,t
 const cream='#fff4d9',snow='#dff5ff',red='#dc233d',gold='#ffca59',dark='#17213d'
@@ -127,67 +128,177 @@ function night(g){
  let x=i*65-(t*12)%65
  house(x,h*(.81+rnd(i)*.08),.44,i%3)
  }
+ if(g.three)return
  for(let i=0;i<w/84+3;i++)pine(i*84-20,h*1.06,1+rnd(i)*1.4)
  for(let i=0;i<2;i++)pine(i*w,h*1.08,h*.0036,true)
 }
 function room(g){
- const y=h*.6
+ const y=h*.58,scale=Math.min(w/500,h/800)
+ const bedY=i=>y-(g.children.length-i-1)*112*scale
+ const floor=bedY(0)-32*scale
  rect(0,0,w,h,'#592c3c')
  for(let i=0;i<w;i+=30)rect(i,0,4,h,'#774041')
- rect(0,y,w,h,'#985338')
- for(let i=0;i<12;i++)rect(0,y+i*h*.04,w,3,'#643440')
- rect(w*.38,y-h*.4,w*.24,h*.23,dark)
- rect(w*.39,y-h*.39,w*.22,h*.21,'#224574')
- dot(w*.55,y-h*.34,u*24,cream);rect(w*.495,y-h*.4,w*.01,h*.23,dark)
- rect(w*.38,y-h*.29,w*.24,5,dark)
- pine(w*.86,y,u*1.75,true)
- at(Math.max(w*.26,180*u),y,u,()=>{
- rect(-82,-46,164,46,'#492339',6);rect(-78,-59,156,25,cream,12)
- dot(-49,g.awake?-88:-68,23,'#ffbb83')
- line(dark,3,-48,g.awake?-88:-68,-41,g.awake?-88:-68)
- if(g.awake)dot(-44,-88,5,dark)
- rect(-34,-71,112,51,'#298479',10)
- c.fillStyle=cream;c.font='bold 32px Georgia';c.fillText(g.awake?'!':'z Z',-50,-119)
- })
- const pos=w*(.09+Math.min(1,g.walk)*.7)
- at(pos,y-18*u,u,()=>santa(g.moving?Math.sin(t*18)*8:0))
- at(g.delivered?w*.84:pos+33*u,g.delivered?y-14*u:y-34*u,u,()=>{
- rect(-15,-14,30,28,red,3);rect(-18,-15,36,7,'#ff5745',2)
- rect(-3,-15,6,29,gold);line(gold,4,0,-15,-10,-23,-13,-16,11,-16,10,-23,0,-15)
- if(g.delivered){
- glow(0,0,70,'#fff69a99')
- for(let i=0;i<7;i++)star(Math.cos(i*2)*54,-40+Math.sin(i*2)*36,7)
+ rect(0,floor,w,h,'#985338')
+ for(let i=0;i<22;i++)rect(0,floor+i*h*.04,w,3,'#643440')
+ rect(w*.30,h*.17,w*.22,h*.17,dark)
+ rect(w*.31,h*.18,w*.20,h*.15,'#224574')
+ dot(w*.46,h*.22,18*scale,cream);rect(w*.405,h*.17,w*.01,h*.17,dark)
+ rect(w*.30,h*.25,w*.22,5,dark)
+ pine(w*.13,y,scale*1.9,true)
+ function parcel(x,bottom,i){
+  at(x,bottom-14*scale,scale,()=>{
+   rect(-15,-14,30,28,['#ed344b','#0fba93','#5088f7'][g.children[i].box],3)
+   rect(-18,-15,36,7,'#ffffff40',2)
+   rect(-3,-15,6,29,gold);line(gold,4,0,-15,-10,-23,-13,-16,11,-16,10,-23,0,-15)
+  })
  }
+ for(let i=0;i<g.children.length;i++){
+  const active=i===g.child,awake=active&&g.awake
+  const bx=w*.81,by=bedY(i)
+  if(active)glow(bx,by-36*scale,125*scale,'#ffd162aa')
+  at(bx,by,scale,()=>{
+   rect(-82,-46,164,46,'#492339',6);rect(-78,-59,156,25,cream,12)
+   const head=awake?-80:-65
+   dot(43,head-6,25,['#532e31','#36273c','#a95530'][i])
+   dot(39,head,22,'#ffbb83')
+   if(awake)dot(30,head,5,dark)
+   else line(dark,3,27,head,34,head)
+   rect(-78,-68,106,48,['#298479','#7063af','#ad475c'][i],10)
+   rect(14,-68,14,48,'#fff4d9',5)
+   c.fillStyle=cream;c.font='bold 24px Georgia';c.fillText(awake?'!':'z Z',-14,-78)
+   c.fillStyle=active?gold:cream;c.fillText(String(i+1),-34,-36)
+  })
+  if(i<g.child||active&&(g.delivered||g.returning)){
+   parcel(bx-80*scale,by+9*scale,i)
+   if(active&&g.delivered)for(let j=0;j<7;j++)star(bx+(-80+Math.cos(j*2)*42)*scale,by+(-24+Math.sin(j*2)*30)*scale,6*scale)
+  }
+ }
+ const progress=g.returning?1-g.walk:Math.min(1,g.walk)
+ const pos=w*.19+(w*.62-113*scale)*progress
+ const feet=y+(bedY(g.child)-y)*progress
+ at(pos,feet-18*scale,scale,()=>{
+  if(g.returning)c.scale(-1,1)
+  santa(g.moving?Math.sin(t*18)*8:0)
  })
+ if(!g.delivered&&!g.returning)parcel(pos+33*scale,feet-22*scale,g.child)
  rect(w*.3,h*.13,w*.4,7,dark,4);rect(w*.3,h*.13,w*.4*g.noise,7,red,4)
  if(g.awake)rect(0,0,w,h,'#f61a1833')
+}
+function badge(item,x,y,size,active=true){
+ at(x,y,size/60,()=>{
+ if(active)glow(0,0,44,'#ffca5977')
+ dot(0,0,30,active?gold:'#a3c6df')
+ dot(0,0,27,['#632d46','#175975','#216156','#513a83'][item])
+ if(item===0){
+  for(const side of [-1,1]){
+   line(cream,3,side*6,-5,side*14,-14,side*14,-19)
+   line(cream,3,side*10,-10,side*7,-17)
+   dot(side*13,-3,7,'#d68c48',4)
+  }
+  dot(0,4,12,'#cb783e',14)
+  for(const side of [-1,1])dot(side*5,2,2,dark)
+  dot(0,11,10,'#ffe3ac',8);dot(0,9,6,red,5);dot(-2,7,1.5,cream)
+ }else if(item===1){
+  for(const offset of [7,-7])at(offset,-offset*.55,1,()=>{
+   rect(-10,-11,14,25,offset>0?'#16889b':'#39d6c0',4)
+   rect(-10,4,23,12,offset>0?'#16889b':'#39d6c0',5)
+   rect(-11,12,25,5,dark,2);rect(-12,-15,18,8,cream,3)
+  })
+  star(17,-3,5)
+ }else if(item===2){
+  poly(red,-10,-20,10,-20,5,-9,15,2,-15,2,-5,-9)
+  dot(0,6,17,red,14);line(gold,4,-7,-10,7,-10,12,-5)
+  star(0,6,10)
+ }else{
+  for(const side of [-1,1])line(gold,3,0,-9,side*6,-17,0,-22,0,-9)
+  rect(-13,-10,26,30,gold,5);rect(-10,-7,20,24,'#d3214f',3)
+  line(cream,2,-10,-4,10,-4);star(0,6,9)
+ }
+ })
+}
+function packing(g,elapsed){
+ const y=h*.64,departure=Math.max(0,(elapsed-1.85)/.75)**2
+ const x=w/2-128*u
+ if(!g.three){
+ house(x,y,u,2)
+ rect(x-20*u,y+42*u,40*u,58*u,dark,5*u)
+ dot(x+11*u,y+71*u,3*u,gold)
+ rect(0,y+94*u,w,h,snow)
+ pine(x-91*u,y+100*u,u,true)
+ }else paintScene(c,g,t,w,h)
+ const sx=w/2+36*u+departure*w,sy=y+60*u-departure*h*.32
+ if(!g.three)sled(sx,sy,.68*u)
+ for(let i=0;i<4;i++){
+  const p=Math.min(1,Math.max(0,(elapsed-.65-i*.21)/.53))
+  if(p===1)continue
+  const left=w/2+(i-1.5)*94*u
+  badge(i,left+(sx-52*u-left)*p,h*.39+(sy-36*u-h*.39)*p*p,72*u*(1-p*.9))
+ }
+}
+function itemHud(g){
+ const saved=g.item===-1
+ const age=saved?t-g.savedAt/1000:0
+ if(age>.65)return
+ const active=saved||(g.mode==='fly'?g.item===0: g.item===1?g.awake&&g.moving:g.item===2&&g.moving)
+ const size=Math.min(64,w*.14,h*.13)
+ const x=size*.75,y=size*.75
+ c.save()
+ if(saved)c.globalAlpha=1-age/.65
+ badge(saved?3:g.item,x,y,size*(active?1.06+.05*Math.sin(10*t):1),active)
+ if(active)for(let i=0;i<4;i++){
+  const a=i*Math.PI/2+t*2,r=size*(.57+age)
+  star(x+r*Math.cos(a),y+r*Math.sin(a),size*.1)
+ }
+ c.restore()
 }
 export function draw(g,seconds){
  t=seconds;w=innerWidth;h=innerHeight;u=Math.min(w/500,h/650)
  const d=Math.min(2,devicePixelRatio)
  if(canvas.width!==Math.floor(w*d)||canvas.height!==Math.floor(h*d)){canvas.width=w*d;canvas.height=h*d}
  c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round'
- if(g.mode==='room'){room(g);return}
+ if(g.mode==='room'){
+  if(g.three){
+   const labels=paintScene(c,g,t,w,h)
+   c.save()
+   c.textAlign='center'
+   c.shadowColor=dark;c.shadowBlur=4
+   labels.forEach(({x,y,s,active,awake},i)=>{
+    c.font='bold '+Math.max(15,24*s)+'px Georgia'
+    c.fillStyle=active?gold:cream
+    c.fillText(i+1,x-10*s,y+42*s)
+    c.fillText(awake?'!':'z Z',x+25*s,y-(awake?33:10)*s)
+    if(active&&g.delivered)for(let j=0;j<7;j++)star(x+(-79+Math.cos(j*2)*34)*s,y+(79+Math.sin(j*2)*26)*s,6*s)
+   })
+   c.restore()
+   rect(w*.3,h*.13,w*.4,7,dark,4);rect(w*.3,h*.13,w*.4*g.noise,7,red,4)
+   if(g.awake)rect(0,0,w,h,'#f61a1833')
+  }else room(g)
+  itemHud(g);return
+ }
  night(g)
+ if(g.mode==='packing'){packing(g,t-g.packStart/1000);return}
  if(g.mode==='fly'){
  let y=g.target*h,x=w*(.94-.22*g.progress)
- house(x,y+92*u,u,g.house)
+ if(g.three)paintScene(c,g,t,w,h)
+ else house(x,y+92*u,u,g.house)
  rect(0,y-g.band*h,x,g.band*h*2,'#ffca592e')
  for(const i of [-1,1])line(gold,2,0,y+i*g.band*h,x,y+i*g.band*h)
  star(x,y-17*u,15*u)
  let a=g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked)):0
  a=a*a*a
  const sx=w*.29+(x-w*.29)*a,sy=g.alt*h+(y-g.alt*h)*a
- sled(sx,sy,u*.51*(1-.86*a))
+ if(!g.three)sled(sx,sy,u*.51*(1-.86*a))
  if(!g.locked){
  const ok=Math.abs(g.alt-g.target)<=g.band
  c.beginPath();c.arc(sx,sy,11,0,Math.PI*2);c.strokeStyle=ok?'#63ffc8':cream;c.lineWidth=2;c.stroke()
  dot(sx,sy,6,ok?'#63ffc8':gold)
  }
- }else sled(Math.min(w*.445,w*.5-70*Math.min(w/480,h/470)),h*.475+Math.sin(t*2)*7,Math.min(w/480,h/470))
+ }else if(g.three)paintScene(c,g,t,w,h,g.mode==='title'?g.angle:null)
+ else sled(Math.min(w*.445,w*.5-70*Math.min(w/480,h/470)),h*.475+Math.sin(t*2)*7,Math.min(w/480,h/470))
  if(g.weather===4)rect(0,0,w,h,'#cfedff42')
  if(g.weather!==0&&g.weather!==5)for(let i=1;i<(g.weather===2?430:110);i++){
  const speed=g.weather===2||g.weather===3?340:42
  dot((rnd(i)*w-t*speed*(1+i%3)+10000*w)%w,(rnd(i+40)*h+t*(35+i%55))%h,i%3+.6,'#ffffffaa')
  }
+ if(g.mode==='fly')itemHud(g)
 }

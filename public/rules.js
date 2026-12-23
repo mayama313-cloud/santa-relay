@@ -17,7 +17,12 @@ export function flight(g){
  g.alt=.4
  g.mode='fly'
  g.speed=g.item===0?2.8:3.8
+ g.child=0
+ beginTrip(g)
+}
+export function beginTrip(g){
  g.walk=0
+ g.returning=g.awake=g.moving=false
  g.noise=0
  g.elapsed=0
  g.wakeAt=.6+Math.random()*.68

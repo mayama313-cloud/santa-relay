@@ -125,6 +125,9 @@ async function check(browser,mobile){
    await page.waitForFunction(()=>document.documentElement.lang==='ja')
   }
   await click('start')
+  await page.waitForSelector('#packing:visible')
+  await shot('packing')
+  await page.waitForSelector('#letter:visible')
   await page.waitForFunction(()=>document.querySelector('#bgm').currentTime>0)
   assert.ok(await page.locator('#bgm').evaluate(el=>el.loop&&!el.paused))
   await click('sound')
@@ -154,6 +157,7 @@ async function check(browser,mobile){
   assert.ok((await page.innerText('#log')).includes(strings.reasons[4]))
   await shot('wrong-gift')
   await click('again')
+  await click('skip')
   await chooseGift()
   await hint('flight')
   assert.equal(await page.isVisible('#creator'),false)
@@ -195,6 +199,15 @@ async function check(browser,mobile){
   await page.waitForFunction(()=>document.querySelector('#score').textContent.startsWith('1'),null,{timeout:3500})
   await hold(false)
   await shot('delivery')
+  await hint('returnWalk')
+  await shot('return')
+  while(await page.isVisible('#hint')){
+   const moving=(await page.innerText('#hint'))===strings.returnWalk
+   if(moving)await hold(true)
+   await page.waitForFunction(({moving,walk})=>document.querySelector('#play').hidden||
+    (document.querySelector('#hint').textContent===walk)!==moving,{moving,walk:strings.returnWalk},{timeout:3500})
+   if(moving)await hold(false)
+  }
   if(preview){
    await page.waitForSelector('#letter:visible')
    assert.deepEqual(posts,[])
@@ -211,7 +224,7 @@ async function check(browser,mobile){
   await page.waitForTimeout(700)
   await shot('success')
   if(mobile){
-   assert.equal(await page.innerText('#total'),'1 home')
+   assert.equal(await page.innerText('#total'),'1 child')
    assert.match(await page.innerText('#world'),/1 child!/)
   }
   await click('copy')
