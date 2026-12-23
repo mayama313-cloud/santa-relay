@@ -4,17 +4,32 @@ import {household,guests} from './letters.js'
 const $=id=>document.getElementById(id)
 const g={mode:'title',weather:1,three:true}
 let drag
+const keys=new Set()
+const navigable=()=>g.three&&['title','fly','room'].includes(g.mode)
+const clamp=(value,limit)=>Math.max(-limit,Math.min(limit,value))
+function resetCamera(){
+ keys.clear()
+ g.angle=drag=null
+ g.seatX=g.seatZ=g.strafe=0
+}
 function setView(three){
  g.three=three
- g.angle=drag=null
+ resetCamera()
  $('view2').setAttribute('aria-pressed',String(!three))
  $('view3').setAttribute('aria-pressed',String(three))
  document.body.classList.toggle('look',three&&g.mode==='title')
+ document.body.classList.toggle('three',three)
 }
 $('view2').onclick=()=>setView(false)
 $('view3').onclick=()=>setView(true)
 setView(true)
 window.addEventListener('pointermove',e=>{
+ if(e.pointerType==='mouse'&&navigable()){
+  const room=g.mode==='room'
+  g.angle={yaw:clamp(1-2*e.clientX/innerWidth,1)*(room?.46:.24),
+   pitch:clamp(1-2*e.clientY/innerHeight,1)*(room?.23:.115)}
+  return
+ }
  if(!drag||drag.id!==e.pointerId||g.mode!=='title')return
  g.angle={yaw:Math.max(-.24,Math.min(.24,drag.yaw+(e.clientX-drag.x)*.0015)),
   pitch:Math.max(-.115,Math.min(.115,drag.pitch+(e.clientY-drag.y)*.001))}
@@ -300,15 +315,24 @@ function press(){
 }
 window.addEventListener('pointerdown',e=>{
  if(e.target.closest('button,a'))return
- if(g.three&&g.mode==='title'){
+ if(g.three&&g.mode==='title'&&e.pointerType!=='mouse'){
   const t=performance.now()/1000
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:g.angle?.yaw??(.017*Math.sin(t*.68)),
    pitch:g.angle?.pitch??(.009*Math.cos(t*.73))}
  }
  press()
 })
-for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{held=false;drag=null})
+for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{
+ held=false;drag=null
+ if(event==='blur')keys.clear()
+})
+const movementCodes=['KeyW','KeyA','KeyS','KeyD']
 window.addEventListener('keydown',e=>{
+ if(navigable()&&movementCodes.includes(e.code)&&!e.ctrlKey&&!e.altKey&&!e.metaKey){
+  e.preventDefault()
+  if(!e.repeat)keys.add(e.code)
+  return
+ }
  if(g.mode==='result'&&$('resultControls').inert){
   if(e.code==='Space'||e.key==='Enter')e.preventDefault()
   return
@@ -327,8 +351,11 @@ window.addEventListener('keydown',e=>{
  if(e.code!=='Space'||e.repeat||(!playing()&&e.target.closest('button,a')&&!e.target.closest('[hidden]')))return
  e.preventDefault();playing()?press():start()
 })
-window.addEventListener('keyup',e=>{if(e.code==='Space')held=false})
-function tick(now,dt){
+window.addEventListener('keyup',e=>{
+ keys.delete(e.code)
+ if(e.code==='Space')held=false
+})
+function tick(now,dt,forward,side){
  if(g.mode==='miss'){
   g.missProgress=Math.min(1,(now-g.missStart)/1550)
   if(g.missProgress===1)finish(g.missIndex)
@@ -341,14 +368,14 @@ function tick(now,dt){
  if(g.progress>=1){
  if(!g.locked)miss(g.alt>g.target?0:1)
  if(g.mode!=='fly')return
- g.mode='room';g.awake=false;held=false;chime(523)
+ g.mode='room';resetCamera();g.awake=false;held=false;chime(523)
  }
  }else if(g.delivered){
  if(now>=g.delivered){
   g.delivered=0;g.returning=true;g.walk=0
  }
  }else{
- walk(g,dt,held)
+ walk(g,dt,held,forward,side)
  if(g.noise>=1)return miss(2)
  if(g.walk>=1){
  if(g.returning){
@@ -406,7 +433,14 @@ $('share').onclick=async()=>{
 function frame(now){
  if(g.mode==='result'&&$('resultControls').inert)revealResult(now)
  if(g.mode==='packing'&&now-g.packStart>=2600)nextHouse()
- if(playing())tick(now,Math.max(0,Math.min(.1,(now-last)/1000)))
+ const dt=Math.max(0,Math.min(.1,(now-last)/1000))
+ const forward=keys.has('KeyW')-keys.has('KeyS'),side=keys.has('KeyD')-keys.has('KeyA')
+ if(g.three&&(g.mode==='title'||g.mode==='fly')){
+  const step=dt*50/Math.max(1,Math.hypot(forward,side))
+  g.seatX=clamp(g.seatX+step*side,18)
+  g.seatZ=clamp(g.seatZ+step*forward,14)
+ }
+ if(playing())tick(now,dt,forward,side)
  if(g.mode==='letter'&&run.started){
   if(now>=g.end)finish(null)
   else $('remaining').textContent=Math.ceil((g.end-now)/1000)+'s'

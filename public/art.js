@@ -330,7 +330,7 @@ export function draw(g,seconds){
  if(!view||g.locked)star(x,y-17*u,15*u)
  let a=g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked)):0
  a=a*a*a
- const sx=view?w/2:w*.29+(x-w*.29)*a,sy=view?.eye??g.alt*h+(y-g.alt*h)*a
+ const sx=view?.x??w*.29+(x-w*.29)*a,sy=view?.eye??g.alt*h+(y-g.alt*h)*a
  if(!g.three)sled(sx,sy,u*.51*(1-.86*a))
  if(!g.locked){
  const ok=Math.abs(g.alt-g.target)<=g.band

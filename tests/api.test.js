@@ -62,6 +62,23 @@ test('ranks, goals, variety, boots, boost, sack and logs',()=>{
  assert.ok(runs[2].noise<runs[0].noise)
  assert.ok(runs[3].walk>runs[0].walk)
 })
+test('WASD walking respects direction, boundaries and footstep noise',()=>{
+ const g={item:2}
+ flight(g)
+ g.wakeAt=0
+ walk(g,.1,false,0,-1)
+ assert.ok(g.strafe<0&&g.noise>0)
+ assert.equal(g.walk,0)
+ walk(g,.1,false,0,1)
+ assert.equal(g.strafe,0)
+ walk(g,.2,false,1)
+ assert.ok(g.walk>0)
+ walk(g,.3,false,-1)
+ assert.equal(g.walk,0)
+ g.returning=true
+ walk(g,.1,false,-1)
+ assert.ok(g.walk>0)
+})
 test('HTTP accepts one delivery despite concurrent retries',async t=>{
  const server=serve(':memory:').listen(0,'127.0.0.1')
  t.after(()=>server.close())

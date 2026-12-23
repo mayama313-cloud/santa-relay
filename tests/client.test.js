@@ -226,8 +226,12 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
   const hint=nodes.hint.textContent
   if(hint===en.flight3D&&previous!==hint)flights++
   if(hint===en.delivered&&previous!==hint)returns++
-  if([en.flight3D,en.walk,en.return3D].includes(hint))tap()
+  if(hint===en.flight3D)tap()
   else release()
+  for(const [code,move] of [['KeyW',en.walk],['KeyS',en.return3D]]){
+   if(nodes.letter.hidden&&hint===move)events.keydown({code,preventDefault:noop})
+   else events.keyup({code})
+  }
   previous=hint
   await settle()
  }
@@ -255,6 +259,9 @@ test('first-person projection keeps hands in view and aligns the timing band',()
    assert.equal(eye,h*.4)
    assert.equal(Math.abs(eye-target)<=band,Math.abs(g.target-alt)<=g.band)
    assert.ok(r.depth[Math.round(target*d)*r.width+Math.floor(w*d/2)]>0)
+   const shifted=renderScene(r,{...g,angle:{yaw:-.15,pitch:.08},seatX:15,seatZ:10},1,w,h,d)
+   assert.ok(shifted.x<w/2&&shifted.eye>eye)
+   assert.equal(Math.abs(shifted.eye-shifted.target)<=shifted.band,Math.abs(g.target-alt)<=g.band)
   }
   const g={mode:'room',children:[{box:0},{box:1},{box:2}]}
   for(const child of [0,1,2]){

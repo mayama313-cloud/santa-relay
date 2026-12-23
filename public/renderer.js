@@ -38,15 +38,29 @@ export class Renderer{
   this.pixels.fill(0)
   this.depth.fill(-Infinity)
  }
- lens(cx,cy,focal,pan=0,tilt=0){
+ lens(cx,cy,focal,pan=0,tilt=0,seatX=0,seatZ=0){
+  this.seatX=seatX
+  this.seatZ=seatZ
   const a=cos(pan),b=sin(pan),c=cos(tilt),d=sin(tilt)
   this.rotation=[a,0,-b,-b*d,c,-a*d,b*c,d,a*c]
   this.cx=cx*this.density
   this.cy=cy*this.density
   this.focal=focal*this.density
  }
+ // Project a world-space marker through the same camera as the mesh.
+ marker(x,y,z){
+  const m=this.rotation
+  x-=this.seatX
+  z+=this.seatZ
+  const depth=-(m[6]*x+m[7]*y+m[8]*z)
+  const s=this.focal/this.density/Math.max(near,depth)
+  return {x:this.cx/this.density+(m[0]*x+m[1]*y+m[2]*z)*s,
+   y:this.cy/this.density+(m[3]*x+m[4]*y+m[5]*z)*s,s}
+ }
  // Translation in camera coordinates, followed by local model rotations.
  view(x,y,z,yaw=0,pitch=0,scale=1){
+  x-=this.seatX
+  z+=this.seatZ
   const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch)
   const local=[a,0,-b,b*d,c,a*d,b*c,-d,a*c]
   const m=this.rotation

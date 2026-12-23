@@ -164,14 +164,19 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
  const elapsed=packing?t-g.packStart/1000:0
  const departure=packing?Math.max(0,(elapsed-1.85)/.75)**2:1
  const eye=fly?h*.4:frame?.center??h*.4
- const yaw=angle?.yaw??.017*sin(t*.68)
- const pitch=angle?.pitch??.009*cos(t*.73)
- r.lens(w/2,eye,f,fly?0:yaw,fly?0:pitch)
+ const yaw=angle?.yaw??(fly?0:.017*sin(t*.68))
+ const pitch=angle?.pitch??(fly?0:.009*cos(t*.73))
+ r.lens(w/2,eye,f,yaw,pitch,g.seatX,g.seatZ)
  const offset=fly?(g.target-g.alt)*.68*h*(1-a):0
- const target=eye+offset
+ let hud
  // The chimney centre and the timing band share the same projection.
  if(fly){
   const distance=800-435*g.progress-194*a
+  const project=dy=>r.marker(0,dy*distance/f,-distance)
+  const sight=project(0),chimney=project(offset)
+  const edge=project(offset-Math.sign(offset)*g.band*h*.68)
+  hud={x:sight.x,eye:sight.y,target:chimney.y,band:Math.abs(chimney.y-edge.y)}
+  if(!offset)hud.band=g.band*h*.68
   r.view(0,offset*distance/f,-distance,.18*(1-a),.05+a*.54)
   house(r,g.house,640)
  }
@@ -226,7 +231,7 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
   r.ball(gold,side*60,rim-12,-85,6)
  }
  hands(r,grip,lift,-63,false)
- return fly?{target,band:g.band*h*.68,eye}:null
+ return hud
 }
 
 function childFace(r,i,awake){
@@ -265,8 +270,9 @@ function bedroom(r,g,t,w,h,f){
  const distance=start+(142-start)*progress
  const height=115+stride*1.6
  const horizon=h*.31-41*f/distance+progress*h*.08
- r.lens(w/2,horizon,f)
- const view=x=>r.view(x-focus*progress-sway,height,-distance)
+ r.lens(w/2,horizon,f,g.angle?.yaw,g.angle?.pitch)
+ const cameraX=focus*progress+sway+(g.strafe||0)
+ const view=x=>r.view(x-cameraX,height,-distance)
  view(0)
  const span=2600
  r.box(0x75394a,0,-500,-135,span,1000,16)
@@ -302,7 +308,7 @@ function bedroom(r,g,t,w,h,f){
   r.ball(white,48,-49,0,31,11,40)
   const head=awake?-87:-73
   if(awake)r.ball(0xf9b655,36,-60,0,19,22,21)
-  r.view(x-focus*progress-sway+39,height+head,7-distance,.2,awake?-.17:-.32)
+  r.view(x-cameraX+39,height+head,7-distance,.2,awake?-.17:-.32)
   childFace(r,i,awake)
   view(x)
   r.box([green,0x7862ba,0xbc4863][i],-30,-47,0,104,33,94)
@@ -312,12 +318,12 @@ function bedroom(r,g,t,w,h,f){
    const p=drop*drop*(3-2*drop)
    gift(r,-32*p,(handY-height)*(1-p)-76*p-9*sin(p*PI),(distance-70)*(1-p)+20*p,g.children[i].box,.54+.26*p)
   }
-  const s=f/(distance-20)
-  labels.push({x:w/2+(x-focus*progress-sway)*s,y:horizon+(height-74)*s,s,active,awake})
+  labels.push({...r.marker(x-cameraX,height-74,20-distance),active,awake})
  }
  const holding=!g.delivered&&!g.returning
  const release=g.returning?1:drop
  const y=handY+h*.126*release*70/f
+ r.lens(w/2,horizon,f)
  r.view(0,0,0)
  if(holding)gift(r,0,y,-70,g.children[g.child].box,.54)
  hands(r,15+14*release,y+3,-68,true)
@@ -331,7 +337,7 @@ export function renderScene(r,g,t,w,h,d,angle,frame){
  // Work in CSS pixels for the HUD and supersample the projection only.
  if(g.mode==='room')return bedroom(r,g,t,w,h,f)
  if(g.mode==='miss')return runaway(r,t,w,h,f)
- return flightDeck(r,g,t,w,h,f,angle,frame)
+ return flightDeck(r,g,t,w,h,f,g.mode==='fly'?g.angle:angle,frame)
 }
 let layer,context,buffer,renderer
 export function paintScene(c,g,t,w,h,angle){
