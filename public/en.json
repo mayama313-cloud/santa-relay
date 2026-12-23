@@ -34,6 +34,8 @@
   "preview": "Preview mode · Deliveries won’t count",
   "wrongGift": ["Santa skimmed the letter.","Santa picked a gift for himself.","Santa let the reindeer vote."],
   "flight": "Tap in the gold zone!",
+  "flight3D": "Tap when the central sight turns green!",
+  "return3D": "Hold to step back · Release when awake",
   "locked": "Down the chimney…",
   "childProgress": "Child {i} of {n}",
   "returnWalk": "← Hold to return to the tree",

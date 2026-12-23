@@ -124,11 +124,11 @@ function night(g){
  poly('#b1d8eb',x-h*.09,y+(h-y)*.18,x,y,x+h*.11,y+(h-y)*.22,x+h*.02,y+30,x,y+45)
  }
  rect(0,h*.78,w,h*.22,'#93b8d7')
+ if(g.three)return
  for(let i=0;i<w/65+4;i++){
  let x=i*65-(t*12)%65
  house(x,h*(.81+rnd(i)*.08),.44,i%3)
  }
- if(g.three)return
  for(let i=0;i<w/84+3;i++)pine(i*84-20,h*1.06,1+rnd(i)*1.4)
  for(let i=0;i<2;i++)pine(i*w,h*1.08,h*.0036,true)
 }
@@ -170,7 +170,7 @@ function room(g){
   })
   if(i<g.child||active&&(g.delivered||g.returning)){
    parcel(bx-80*scale,by+9*scale,i)
-   if(active&&g.delivered)for(let j=0;j<7;j++)star(bx+(-80+Math.cos(j*2)*42)*scale,by+(-24+Math.sin(j*2)*30)*scale,6*scale)
+   if(active&&g.delivered&&g.delivered-t*1000<190)for(let j=0;j<7;j++)star(bx+(-80+Math.cos(j*2)*42)*scale,by+(-24+Math.sin(j*2)*30)*scale,6*scale)
   }
  }
  const progress=g.returning?1-g.walk:Math.min(1,g.walk)
@@ -232,7 +232,8 @@ function packing(g,elapsed){
   const p=Math.min(1,Math.max(0,(elapsed-.65-i*.21)/.53))
   if(p===1)continue
   const left=w/2+(i-1.5)*94*u
-  badge(i,left+(sx-52*u-left)*p,h*.39+(sy-36*u-h*.39)*p*p,72*u*(1-p*.9))
+  if(g.three)badge(i,left+(w/2-left)*p,h*(.39+.39*p*p),72*u*(1-p*.9))
+  else badge(i,left+(sx-52*u-left)*p,h*.39+(sy-36*u-h*.39)*p*p,72*u*(1-p*.9))
  }
 }
 function itemHud(g){
@@ -263,11 +264,11 @@ export function draw(g,seconds){
    c.textAlign='center'
    c.shadowColor=dark;c.shadowBlur=4
    labels.forEach(({x,y,s,active,awake},i)=>{
-    c.font='bold '+Math.max(15,24*s)+'px Georgia'
+    c.font='bold '+Math.max(15,Math.min(34,22*s))+'px Georgia'
     c.fillStyle=active?gold:cream
-    c.fillText(i+1,x-10*s,y+42*s)
-    c.fillText(awake?'!':'z Z',x+25*s,y-(awake?33:10)*s)
-    if(active&&g.delivered)for(let j=0;j<7;j++)star(x+(-79+Math.cos(j*2)*34)*s,y+(79+Math.sin(j*2)*26)*s,6*s)
+    c.fillText(i+1,x-14*s,y+29*s)
+    c.fillText(awake?'!':'z Z',x+32*s,Math.max(h*.205,y-(awake?44:29)*s))
+    if(active&&g.delivered&&g.delivered-t*1000<190)for(let j=0;j<7;j++)star(x+(-32+Math.cos(j*2)*23)*s,y+(-2+Math.sin(j*2)*16)*s,6*s)
    })
    c.restore()
    rect(w*.3,h*.13,w*.4,7,dark,4);rect(w*.3,h*.13,w*.4*g.noise,7,red,4)
@@ -278,18 +279,20 @@ export function draw(g,seconds){
  night(g)
  if(g.mode==='packing'){packing(g,t-g.packStart/1000);return}
  if(g.mode==='fly'){
- let y=g.target*h,x=w*(.94-.22*g.progress)
- if(g.three)paintScene(c,g,t,w,h)
- else house(x,y+92*u,u,g.house)
- rect(0,y-g.band*h,x,g.band*h*2,'#ffca592e')
- for(const i of [-1,1])line(gold,2,0,y+i*g.band*h,x,y+i*g.band*h)
- star(x,y-17*u,15*u)
+ const view=g.three?paintScene(c,g,t,w,h):null
+ const y=view?.target??g.target*h,x=view?w/2:w*(.94-.22*g.progress)
+ if(!view)house(x,y+92*u,u,g.house)
+ const band=view?.band??g.band*h,edge=view?w:x
+ rect(0,y-band,edge,band*2,'#ffca592e')
+ for(const i of [-1,1])line(gold,2,0,y+i*band,edge,y+i*band)
+ if(!view||g.locked)star(x,y-17*u,15*u)
  let a=g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked)):0
  a=a*a*a
- const sx=w*.29+(x-w*.29)*a,sy=g.alt*h+(y-g.alt*h)*a
+ const sx=view?w/2:w*.29+(x-w*.29)*a,sy=view?.eye??g.alt*h+(y-g.alt*h)*a
  if(!g.three)sled(sx,sy,u*.51*(1-.86*a))
  if(!g.locked){
  const ok=Math.abs(g.alt-g.target)<=g.band
+ if(view)dot(sx,sy,14,'#071532b0')
  c.beginPath();c.arc(sx,sy,11,0,Math.PI*2);c.strokeStyle=ok?'#63ffc8':cream;c.lineWidth=2;c.stroke()
  dot(sx,sy,6,ok?'#63ffc8':gold)
  }

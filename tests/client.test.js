@@ -186,9 +186,9 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  for(let i=0;i<850&&nodes.letter.hidden;i++){
   step()
   const hint=nodes.hint.textContent
-  if(hint===en.flight&&previous!==hint)flights++
+  if(hint===en.flight3D&&previous!==hint)flights++
   if(hint===en.delivered&&previous!==hint)returns++
-  if([en.flight,en.walk,en.returnWalk].includes(hint))tap()
+  if([en.flight3D,en.walk,en.return3D].includes(hint))tap()
   else release()
   previous=hint
   await settle()
@@ -198,28 +198,30 @@ test('simulated DOM: 45s, input, lost receipt, retry, restart, logs, localizatio
  assert.equal(returns,3)
  assert.equal(nodes.score.textContent,'3 children')
  assert.equal(nodes.letter.hidden,false)
- assert.equal(previous,en.returnWalk)
+ assert.equal(previous,en.return3D)
 
 })
 
-
-
-
-test('3D title keeps the sleigh within the available vertical space while orbiting',()=>{
- for(const [w,h,center,space] of [[390,844,340,315],[1440,900,396,255],[320,568,230,90]]){
-  const d=.5
-  const r=new Renderer(w*d,h*d,new Uint8Array(w*h))
-  for(let i=0;i<24;i++)for(let j=-3;j<=3;j++){
-   const angle={yaw:i*Math.PI/12,pitch:j*Math.PI/6}
-   renderScene(r,{mode:'title'},1,w,h,d,angle,{center,space})
-   let count=0
-   for(let p=0;p<r.depth.length;p++){
-    if(r.depth[p]<-500*d)continue // Exclude distant trees and sky.
-    count++
-    const y=Math.floor(p/r.width)/d
-    assert.ok(Math.abs(y-center)<=space/2+4)
-   }
-   assert.ok(count>20)
+test('first-person projection keeps hands in view and aligns the timing band',()=>{
+ for(const [w,h] of [[390,844],[1440,900],[320,568]]){
+  const d=.5,r=new Renderer(w*d,h*d,new Uint8Array(w*h))
+  const frame={center:h*.4,space:h*.32}
+  for(const yaw of [-.24,0,.24])for(const pitch of [-.115,0,.115]){
+   renderScene(r,{mode:'title'},1,w,h,d,{yaw,pitch},frame)
+   // The sleeves and gloves are nearer than the front of the sleigh.
+   assert.ok(r.depth.some(z=>z>1/63))
+  }
+  for(let house=0;house<6;house++)for(const alt of [.207,.39,.593]){
+   const g={mode:'fly',house,progress:.45,locked:0,target:.4,band:.062,alt}
+   const {target,eye,band}=renderScene(r,g,1,w,h,d)
+   assert.equal(eye,h*.4)
+   assert.equal(Math.abs(eye-target)<=band,Math.abs(g.target-alt)<=g.band)
+   assert.ok(r.depth[Math.round(target*d)*r.width+Math.floor(w*d/2)]>0)
+  }
+  const g={mode:'room',children:[{box:0},{box:1},{box:2}]}
+  for(const child of [0,1,2]){
+   const size=walk=>renderScene(r,{...g,walk,child},1,w,h,d)[child].s
+   assert.ok(size(1)>size(.5)&&size(.5)>size(0))
   }
  }
 })

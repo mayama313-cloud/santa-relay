@@ -9,15 +9,15 @@ function setView(three){
  g.angle=drag=null
  $('view2').setAttribute('aria-pressed',String(!three))
  $('view3').setAttribute('aria-pressed',String(three))
- document.body.classList.toggle('orbit',three&&g.mode==='title')
+ document.body.classList.toggle('look',three&&g.mode==='title')
 }
 $('view2').onclick=()=>setView(false)
 $('view3').onclick=()=>setView(true)
 setView(true)
 window.addEventListener('pointermove',e=>{
  if(!drag||drag.id!==e.pointerId||g.mode!=='title')return
- g.angle={yaw:drag.yaw-(e.clientX-drag.x)*.011,
-  pitch:Math.max(-Math.PI/2,Math.min(Math.PI/2,drag.pitch+(e.clientY-drag.y)*.011))}
+ g.angle={yaw:Math.max(-.24,Math.min(.24,drag.yaw+(e.clientX-drag.x)*.0015)),
+  pitch:Math.max(-.115,Math.min(.115,drag.pitch+(e.clientY-drag.y)*.001))}
 })
 let lang=localStorage.lang==='en'?'en':'ja',d
 let world=null,down=false,held=false,sound=true,audio,last=0,run,reason,logs={}
@@ -281,8 +281,8 @@ window.addEventListener('pointerdown',e=>{
  if(e.target.closest('button,a'))return
  if(g.three&&g.mode==='title'){
   const t=performance.now()/1000
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:g.angle?.yaw??(.51+.23*Math.sin(t*.68)),
-   pitch:g.angle?.pitch??(.18+.08*Math.cos(t*.73))}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:g.angle?.yaw??(.017*Math.sin(t*.68)),
+   pitch:g.angle?.pitch??(.009*Math.cos(t*.73))}
  }
  press()
 })
@@ -339,7 +339,9 @@ function tick(now,dt){
  $('time').textContent=Math.ceil(remain)+'s'
  $('score').textContent=tr(run.score===1?'childOne':'children',{n:run.score})
  $('scene').textContent=g.mode==='room'?childProgress(g.child)+' · '+g.children[g.child].name[lang]:d.names[g.house]+' · '+d.weather[g.weather]
- $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':'flight':g.awake?'stop':g.returning?'returnWalk':'walk']
+ const flightHint=g.three?'flight3D':'flight'
+ const returnHint=g.three?'return3D':'returnWalk'
+ $('hint').textContent=d[g.delivered?'delivered':g.mode==='fly'?g.locked?'locked':flightHint:g.awake?'stop':g.returning?returnHint:'walk']
 }
 function post(h){
  const n=world.n,next=goals[stage(n)]

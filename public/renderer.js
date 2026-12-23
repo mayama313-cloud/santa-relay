@@ -1,5 +1,6 @@
-// Orthographic projection keeps the flight reticle aligned with the hit band.
-// Coordinates are in CSS pixels, with +Z toward the viewer.
+// Camera space uses +Y down and looks along -Z. Interpolate reciprocal
+// distance in screen space to keep depth correct on sloping surfaces.
+const near=3
 const {sin,cos,hypot,PI}=Math
 function mesh(n,profile,phase=0){
  const points=[],faces=[]
@@ -22,9 +23,12 @@ const roof=mesh(4,[[-1,0],[-1,.3*Math.SQRT2],[1,Math.SQRT2],[1,0]],PI/4)
 const tube=mesh(10,[[-1,0],[-1,1],[1,1],[1,0]])
 const cone=mesh(12,[[-1,0],[1,1],[1,0]])
 const cube=mesh(4,[[-1,0],[-1,Math.SQRT2],[1,Math.SQRT2],[1,0]],PI/4)
-const projected=new Float64Array(sphere.points.length*3)
+const scratch=sphere.points.length*3
+const projected=new Float64Array(scratch+12),camera=new Float64Array(scratch)
+
 export class Renderer{
  constructor(width,height,data){
+  this.density=1
   this.width=width
   this.height=height
   this.pixels=new Uint32Array(data.buffer)
@@ -34,13 +38,33 @@ export class Renderer{
   this.pixels.fill(0)
   this.depth.fill(-Infinity)
  }
- view(x,y,s,yaw,pitch,z=0,roll=0){
-  const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch),e=cos(roll),f=sin(roll)
-  this.origin=[x,y,z]
-  this.axes=[a*e-b*d*f,-c*f,-b*e-a*d*f,a*f+b*d*e,c*e,-b*f+a*d*e,b*c,-d,a*c].map(v=>v*s)
+ lens(cx,cy,focal,pan=0,tilt=0){
+  const a=cos(pan),b=sin(pan),c=cos(tilt),d=sin(tilt)
+  this.rotation=[a,0,-b,-b*d,c,-a*d,b*c,d,a*c]
+  this.cx=cx*this.density
+  this.cy=cy*this.density
+  this.focal=focal*this.density
+ }
+ // Translation in camera coordinates, followed by local model rotations.
+ view(x,y,z,yaw=0,pitch=0,scale=1){
+  const a=cos(yaw),b=sin(yaw),c=cos(pitch),d=sin(pitch)
+  const local=[a,0,-b,b*d,c,a*d,b*c,-d,a*c]
+  const m=this.rotation
+  this.origin=[]
+  this.axes=[]
+  for(let i=0;i<9;i+=3){
+   this.origin.push(m[i]*x+m[i+1]*y+m[i+2]*z)
+   for(let j=0;j<3;j++)this.axes.push(scale*(m[i]*local[j]+m[i+1]*local[j+3]+m[i+2]*local[j+6]))
+  }
+ }
+ project(k,x,y,z){
+  const inv=-1/z
+  projected[k]=this.cx+x*this.focal*inv
+  projected[k+1]=this.cy+y*this.focal*inv
+  projected[k+2]=inv
  }
  shape(model,color,x,y,z,w,h,l,basis){
-  const m=this.axes,[ox,oy,oz]=this.origin,v=projected
+  const m=this.axes,[ox,oy,oz]=this.origin,v=camera
   let k=0
   for(const point of model.points){
    let a=point[0]*w,b=point[1]*h,c=point[2]*l
@@ -50,14 +74,45 @@ export class Renderer{
     c=a*k+b*r+c*t;a=X;b=Y
    }
    a+=x;b+=y;c+=z
-   v[k++]=ox+m[0]*a+m[1]*b+m[2]*c
-   v[k++]=oy+m[3]*a+m[4]*b+m[5]*c
-   v[k++]=oz+m[6]*a+m[7]*b+m[8]*c
+   const X=ox+m[0]*a+m[1]*b+m[2]*c
+   const Y=oy+m[3]*a+m[4]*b+m[5]*c
+   const Z=oz+m[6]*a+m[7]*b+m[8]*c
+   if(Z<=-near)this.project(k,X,Y,Z)
+   v[k++]=X;v[k++]=Y;v[k++]=Z
   }
   const faces=model.faces
-  for(let i=0;i<faces.length;i+=3)this.triangle(faces[i]*3,faces[i+1]*3,faces[i+2]*3,color)
+  for(let f=0;f<faces.length;f+=3){
+   const i=faces[f]*3,j=faces[f+1]*3,k=faces[f+2]*3
+   if(Math.min(v[i+2],v[j+2],v[k+2])>-near)continue
+   const ax=v[j]-v[i],ay=v[j+1]-v[i+1],az=v[j+2]-v[i+2]
+   const bx=v[k]-v[i],by=v[k+1]-v[i+1],bz=v[k+2]-v[i+2]
+   const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx
+   if(nx*v[i]+ny*v[i+1]+nz*v[i+2]>=0)continue
+   const light=(-.45*nx-.74*ny+.5*nz)/Math.sqrt(nx*nx+ny*ny+nz*nz)
+   if(Math.max(v[i+2],v[j+2],v[k+2])<=-near)this.triangle(i,j,k,color,light)
+   else this.clip(i,j,k,color,light)
+  }
  }
- triangle(i,j,k,color){
+ // Faces crossing the eye plane can become a triangle or a quad.
+ clip(i,j,k,color,light){
+  const v=camera
+  let n=scratch,a=k
+  for(const b of [i,j,k]){
+   const inside=v[b+2]<=-near
+   if(inside!==(v[a+2]<=-near)){
+    const t=(-near-v[a+2])/(v[b+2]-v[a+2])
+    this.project(n,v[a]+t*(v[b]-v[a]),v[a+1]+t*(v[b+1]-v[a+1]),-near)
+    n+=3
+   }
+   if(inside){
+    this.project(n,v[b],v[b+1],v[b+2])
+    n+=3
+   }
+   a=b
+  }
+  for(let b=scratch+6;b<n;b+=3)this.triangle(scratch,b-3,b,color,light)
+ }
+ triangle(i,j,k,color,light){
   const p=projected,x=p[i],y=p[i+1],z=p[i+2]
   const ax=p[j]-x,ay=p[j+1]-y,az=p[j+2]-z,bx=p[k]-x,by=p[k+1]-y,bz=p[k+2]-z
   const nz=ax*by-ay*bx
@@ -66,8 +121,6 @@ export class Renderer{
   const left=Math.max(0,Math.ceil(Math.min(x,p[j],p[k]))),right=Math.min(W-1,Math.floor(Math.max(x,p[j],p[k])))
   const top=Math.max(0,Math.ceil(Math.min(y,p[j+1],p[k+1]))),bottom=Math.min(this.height-1,Math.floor(Math.max(y,p[j+1],p[k+1])))
   if(left>right||top>bottom)return
-  const nx=ay*bz-az*by,ny=az*bx-ax*bz
-  const light=(-.45*nx-.74*ny+.5*nz)/Math.sqrt(nx*nx+ny*ny+nz*nz)
   const shade=light>.82?1.09:light>.34?1:light>-.12?.84:.65
   const rgb=0xff000000|Math.min(255,(color>>16)*shade)|Math.min(255,((color>>8)&255)*shade)<<8|Math.min(255,(color&255)*shade+12*(1-shade))<<16
   for(let row=top;row<=bottom;row++){

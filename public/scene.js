@@ -3,7 +3,7 @@ const red=0xed2542,berry=0x9b1c39,gold=0xffc348,white=0xfff4db,ink=0x18203b,gree
 const {sin,cos,PI}=Math
 
 function gift(r,x,y,z,i,s=1){
- const color=[red,green,0x5088f7][i]
+ const color=[red,0x0fba93,0x5088f7][i]
  r.box(color,x,y,z,32*s,28*s,30*s)
  r.box(color,x,y-11*s,z,35*s,8*s,33*s)
  r.box(gold,x,y,z,6*s,31*s,34*s)
@@ -12,35 +12,6 @@ function gift(r,x,y,z,i,s=1){
   r.rod(gold,2*s,x,y-15*s,z,x+side*10*s,y-23*s,z)
   r.rod(gold,2*s,x+side*10*s,y-23*s,z,x+side*12*s,y-15*s,z)
  }
-}
-function santa(r,x,y,step=0,f=1){
- const ball=(color,a,b,z,...size)=>r.ball(color,x+a*f,y+b,z,...size)
- for(const i of [-1,1]){
-  const foot=i*step
-  r.rod(red,7,x,y-19,i*10,x+foot*f,y-5,i*10)
-  ball(ink,foot+3,-5,10*i,11,6,7)
- }
- ball(berry,-18,-36,0,16,24,20)
- ball(red,0,-34,0,23,26,23)
- r.drum(ink,x,y-28,0,24,8)
- r.box(gold,x+23*f,y-28,0,4,9,11)
- ball(white,0,-19,0,22,6,22)
- ball(white,0,-61,0,21,22,21)
- ball(skin,7,-64,0,17,17,18)
- ball(white,13,-51,0,15,14,17)
- for(const i of [-1,1]){
-  ball(ink,22,-65,7*i,2,3,2)
-  ball(0xff8976,19,-60,11*i,3)
-  ball(white,25,-56,6*i,5,4,8)
-  r.rod(red,8,x,y-44,i*18,x+16*f,y-34,i*24)
-  r.rod(white,8,x+14*f,y-35,i*24,x+19*f,y-32,i*24)
-  ball(green,22,-33,i*23,8)
- }
- ball(0xfa7257,26,-60,0,5)
- ball(red,-2,-78,0,20,18,19)
- r.rod(red,9,x-6*f,y-87,0,x-28*f,y-80,0)
- ball(white,0,-75,0,23,6,22)
- ball(white,-29,-78,0,8)
 }
 function deer(r,x,y,t){
  const brown=0xb86137,tan=0xffd89b
@@ -71,36 +42,6 @@ function deer(r,x,y,t){
  }
  r.ball(red,x+64,y-36,0,6)
  r.ball(white,x+66,y-39,3,1.6)
-}
-function sleigh(r,t){
- const bob=i=>5*sin(t*6+i)
- for(const i of [-1,1]){
-  const z=i*27
-  r.rod(gold,3,-119,40,z,7,40,z)
-  r.rod(gold,3,6,40,z,24,30,z)
-  r.rod(gold,3,23,31,z,24,19,z)
-  r.ball(gold,24,19,z,4)
-  for(const x of [-86,-19])r.rod(gold,3,x,25,z,x,40,z)
-  r.rod(gold,1.6,-10,-11,z,128,bob(0)-21,i*12)
-  r.rod(gold,1.6,128,bob(0)-21,i*12,235,bob(1)-21,i*12)
- }
- r.box(berry,-54,16,0,108,23,58)
- r.box(red,-54,5,0,116,14,62)
- r.box(gold,-54,-2,0,118,4,64)
- r.box(berry,-109,-7,0,11,38,62)
- r.box(gold,-109,-26,0,14,5,64)
- r.box(red,0,-6,0,10,23,62)
- r.box(gold,0,-18,0,13,5,64)
- for(const i of [-1,1]){
-  r.ball(gold,-54,12,i*30,10,10,3)
-  r.ball(white,-54,12,i*33,5,5,2)
- }
- gift(r,-86,-22,14,1)
- gift(r,-85,-21,-15,2,.88)
- gift(r,-84,-49,-3,0,.8)
- santa(r,-34,0)
- deer(r,103,bob(0),t*9)
- deer(r,210,bob(1),t*9+1)
 }
 function pine(r,x,y,z){
  r.drum(0x753e34,x,y-16,z,7,32)
@@ -165,35 +106,130 @@ function house(r,k,height){
  }
  r.box(ink,0,9,0,28,2,28)
 }
-function furniture(r,g,view,w,h,s,y,back,pitch){
- view(0,0)
- const span=w/s+500
- r.box(0x75394a,0,-h/s,back-135,span,2*h/s,16)
- for(let x=-span/2;x<span/2;x+=34)r.box(0x864155,x,-h/s,back-126,6,2*h/s,2)
- r.box(0x49263b,0,-14,back-122,span,28,12)
- for(let z=back-103;z<h/s+48;z+=48){
-  r.box(0x693646,0,6,z,span,10,48)
-  r.box(0xab6043,0,4,z,span,8,46)
+function hands(r,spread,y,z,holding){
+ for(const side of [-1,1]){
+  const x=side*spread
+  r.rod(red,9,x*1.7,y+21,z+34,x,y+3,z+6)
+  r.rod(white,10,x*1.14,y+7,z+12,x,y+2,z+5)
+  r.ball(green,x,y,z,8,8,10)
+  r.ball(0x1ba789,x-side*6,y-3,z-1,4,5,6)
+  if(!holding)r.ball(gold,x,y-8,z,2)
  }
- const wall=back-116
- r.box(ink,-52,-115,wall,136,148,12)
- r.box(0x244f86,-52,-115,wall+7,120,132,4)
- r.ball(white,-26,-150,wall+10,16,16,2)
- r.box(ink,-52,-115,wall+12,7,140,6)
- r.box(ink,-52,-115,wall+12,128,6,6)
- r.box(0xdf9163,-52,-40,wall+12,152,9,28)
- pine(r,-180,-1,back-58)
- r.ball(0x742942,-9,0,back/2,109,2,136-back/2)
- r.ball(0xc88350,-9,-1,back/2,101,2,126-back/2)
- r.ball(0x9f3449,-9,-2,back/2,96,2,120-back/2)
+}
+
+function flightDeck(r,g,t,w,h,f,angle,frame){
+ const fly=g.mode==='fly',packing=g.mode==='packing'
+ const a=fly&&g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked))**3:0
+ const elapsed=packing?t-g.packStart/1000:0
+ const departure=packing?Math.max(0,(elapsed-1.85)/.75)**2:1
+ const eye=fly?h*.4:frame?.center??h*.4
+ const yaw=angle?.yaw??.017*sin(t*.68)
+ const pitch=angle?.pitch??.009*cos(t*.73)
+ r.lens(w/2,eye,f,fly?0:yaw,fly?0:pitch)
+ const offset=fly?(g.target-g.alt)*.68*h*(1-a):0
+ const target=eye+offset
+ // The chimney centre and the timing band share the same projection.
+ if(fly){
+  const distance=800-435*g.progress-194*a
+  r.view(0,offset*distance/f,-distance,.18*(1-a),.05+a*.54)
+  house(r,g.house,640)
+ }
+ const travel=packing?departure*330:fly?g.progress*510:t*38
+ const ground=packing?126+departure*110:208+offset*240/f
+ for(const side of [-1,1]){
+  for(let i=0;i<5;i++){
+   const z=1100-(travel+204*i)%1020
+   const x=side*(245+46*cos(i*5))
+   r.view(x,ground,-z,0,0,.95)
+   pine(r,0,0,0)
+  }
+  if(!fly){
+   r.view(side*190,ground-135,-625+departure*95,side*.38,0,.72)
+   house(r,side===1?0:2,460)
+  }
+ }
+ const span=Math.min(w*.245,f*.355)
+ const ride=fly?(.475-.14*a)*h:packing?.5*h:eye-.025*h
+ const depth=225,scale=Math.min(.98,w/f*.8,(frame?.space??h)*1.56/f)
+ const handY=fly?.654*h:packing?.72*h:eye+Math.min(h*.2,(frame?.space??h)*.47)
+ const lift=(handY-eye)*63/f+sin(t*4)*.72
+ const grip=Math.min(38,span*87/f)
+ for(const side of [-1,1]){
+  const x=side*span*depth/f
+  const y=(ride-eye)*depth/f+sin(t*6+side)*4
+  r.view(x,y,-depth,-PI/2+side*.09,0,scale)
+  deer(r,0,0,t*9+side)
+  r.view(0,0,0)
+  for(const strap of [-1,1]){
+   r.rod(gold,1.15,side*grip+strap*3,lift,-63,x+strap*12*scale,y-19*scale,-depth-24*scale)
+  }
+ }
+ r.view(0,0,0)
+ const rim=lift*1.38+12
+ r.box(berry,0,rim+120,-85,175,240,7)
+ r.box(gold,0,rim,-85,177,4,9)
+ r.box(0x701a34,0,rim+15,-81,120,19,2)
+ for(const side of [-1,1]){
+  r.rod(gold,.8,side*8,rim+15,-79,side*47,rim+15,-79)
+  for(const x of [14,22,30])r.ball(gold,side*x,rim+15,-79,1.7)
+ }
+ r.ball(gold,0,rim+15,-79,9,9,2)
+ r.ball(0x175158,0,rim+15,-77,7.6,7.6,2)
+ for(let i=0;i<3;i++){
+  const x=5*sin(i*PI/3),y=5*cos(i*PI/3),mid=(rim+15)*74/77
+  r.rod(white,.66,-x,mid-y,-74,x,mid+y,-74)
+ }
+ for(const side of [-1,1]){
+  r.box(red,side*60,rim+11,-48,7,43,77)
+  r.box(gold,side*60,rim-11,-48,9,4,78)
+  r.ball(gold,side*60,rim-12,-85,6)
+ }
+ hands(r,grip,lift,-63,false)
+ return fly?{target,band:g.band*h*.68,eye}:null
+}
+
+function bedroom(r,g,t,w,h,f){
+ const progress=g.returning?1-g.walk:Math.min(1,g.walk)
+ const stride=g.moving?sin(t*12):0
+ const sway=g.moving?cos(t*6)*2:0
+ const spacing=207,centre=(g.children.length-1)/2
+ const focus=(g.child-centre)*spacing
+ const start=g.children.length===1?380:Math.max(410,300*centre*f/w+300)
+ const distance=start+(142-start)*progress
+ const height=115+stride*1.6
+ const horizon=h*.31-41*f/distance+progress*h*.08
+ r.lens(w/2,horizon,f)
+ const view=x=>r.view(x-focus*progress-sway,height,-distance)
+ view(0)
+ const span=2600
+ r.box(0x75394a,0,-500,-135,span,1000,16)
+ for(let x=-760;x<=760;x+=42)r.box(0x864155,x,-500,-126,6,1000,2)
+ r.box(0x49263b,0,-14,-122,span,28,12)
+ r.box(0x693646,0,5,200,span,10,680)
+ for(let z=-103;z<distance+48;z+=48)r.box(0xab6043,0,3,z,span,8,46)
+ r.box(0xa33448,0,-2,272,780,2,400)
+ for(const x of [-360,360])r.box(gold,x,-3,272,6,2,400)
+ for(let i=0;i<g.children.length;i++){
+  view((i-centre)*spacing)
+  r.box(ink,-15,-144,-116,112,108,12)
+  r.box(0x244f86,-15,-144,-109,100,96,4)
+  if(i===Math.floor(centre))r.ball(white,6,-168,-105,11,11,2)
+  r.box(ink,-15,-144,-102,5,103,6)
+  r.box(ink,-15,-144,-102,108,5,6)
+  r.box(0xdf9163,-15,-90,-100,124,8,28)
+ }
+ view(0)
+ for(const side of [-1,1])pine(r,side*(centre*spacing+129),-1,-68)
+ const handY=(h*.594-horizon)*70/f+stride
+ const drop=g.delivered?Math.min(1,Math.max(0,1-(g.delivered-t*1000)/340)):0
  const labels=[]
  for(let i=0;i<g.children.length;i++){
-  const z=back+i*164,active=i===g.child,awake=active&&g.awake
-  view(154,z)
-  r.ball(0x713540,0,0,0,105,2,63)
+  const x=(i-centre)*spacing,active=i===g.child,awake=active&&g.awake
+  view(x)
+  r.ball(0x713540,0,-1,0,103,2,63)
   for(const a of [-1,1])for(const b of [-1,1])r.box(0x452039,a*76,-17,b*39,10,34,10)
   r.box(0x512339,0,-24,0,174,18,94)
-  r.box(0x512339,82,-46,0,12,77,94)
+  r.box(0x512339,82,-46,0,12,77,95)
   r.box(active?gold:white,0,-29,0,176,5,96)
   r.box(white,0,-40,0,160,16,88)
   r.ball(white,48,-49,0,31,11,40)
@@ -202,85 +238,40 @@ function furniture(r,g,view,w,h,s,y,back,pitch){
   r.ball([0x582d32,0x372639,0xad522e][i],49,head-4,0,26)
   r.ball(skin,41,head,7,22)
   for(const side of [-1,1]){
-   const x=35+side*8
-   if(awake)r.ball(ink,x,head-7,25+side*2,3.5)
-   else r.rod(ink,1.6,x-3,head-7,25+side*2,x+3,head-7,26+side*2)
+   const eye=35+side*8
+   if(awake)r.ball(ink,eye,head-7,25+side*2,3.5)
+   else r.rod(ink,1.6,eye-3,head-7,25+side*2,eye+3,head-7,26+side*2)
   }
   r.box([green,0x7862ba,0xbc4863][i],-30,-47,0,104,33,94)
   r.box(white,17,-48,0,12,35,96)
-  if(i<g.child||active&&(g.delivered||g.returning))gift(r,-107,-18,26,g.children[i].box)
-  labels.push({x:w/2+126*s,y:y+(z*sin(pitch)-72)*s,active,awake,s})
+  if(i<g.child||active&&g.returning)gift(r,-32,-76,20,g.children[i].box,.8)
+  if(active&&g.delivered){
+   const p=drop*drop*(3-2*drop)
+   gift(r,-32*p,(handY-height)*(1-p)-76*p-9*sin(p*PI),(distance-70)*(1-p)+20*p,g.children[i].box,.54+.26*p)
+  }
+  const s=f/(distance-20)
+  labels.push({x:w/2+(x-focus*progress-sway)*s,y:horizon+(height-74)*s,s,active,awake})
  }
+ const holding=!g.delivered&&!g.returning
+ const release=g.returning?1:drop
+ const y=handY+h*.126*release*70/f
+ r.view(0,0,0)
+ if(holding)gift(r,0,y,-70,g.children[g.child].box,.54)
+ hands(r,15+14*release,y+3,-68,true)
  return labels
-}
-function bedroom(r,g,t,w,h,d){
- const s=Math.min(w/520,h/960),pitch=.63
- const y=h*.58,back=-(g.children.length-1)*164
- const view=(x,z)=>r.view((w/2+x*s)*d,(y+z*s*sin(pitch))*d,s*d,0,pitch,z*s*d*cos(pitch))
- // Cache colour and depth together so Santa can pass behind furniture.
- const key=[w,h,d,g.child,g.awake,!!g.delivered||g.returning,...g.children.map(child=>child.box)].join('/')
- if(r.room?.key!==key){
-  r.clear()
-  const labels=furniture(r,g,view,w,h,s,y,back,pitch)
-  r.room={key,labels,pixels:r.pixels.slice(),depth:r.depth.slice()}
- }else{
-  r.pixels.set(r.room.pixels)
-  r.depth.set(r.room.depth)
- }
- const p=g.returning?1-g.walk:Math.min(1,g.walk)
- view(-165+p*179,(back+g.child*164)*p)
- r.ball(0x582239,0,-4,0,36,2,23)
- santa(r,0,-5,g.moving?sin(t*18)*11:0,g.returning?-1:1)
- if(!g.returning&&!g.delivered)gift(r,36,-36,0,g.children[g.child].box)
- return r.room.labels
 }
 
 export function renderScene(r,g,t,w,h,d,angle,frame){
- if(g.mode==='room')return bedroom(r,g,t,w,h,d)
- r.room=null
  r.clear()
- const u=Math.min(w/500,h/650)
- const view=(x,y,s,yaw,pitch,z,roll)=>r.view(x*d,y*d,s*d,yaw,pitch,z*d,roll)
- for(let i=-1;i<w/112+2;i++){
-  const n=i+Math.floor(t*24/112)
-  view(i*112-(t*24)%112,h*.88,.84+.19*cos(n*8),.28,.18,-1000)
-  pine(r,0,0,0)
- }
- for(const side of [0,1]){
-  view(side*w,h*1.03,h*.00285,.4,.2,-700)
-  pine(r,0,0,0)
- }
- if(g.mode==='fly'){
-  const x=w*(.94-.22*g.progress),y=g.target*h
-  view(x,y,u,.39,.26,-430*u)
-  house(r,g.house,h/u)
-  const a=g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked))**3:0
-  view(w*.29+(x-w*.29)*a,g.alt*h+(y-g.alt*h)*a,u*.51*(1-.86*a),.44-a*1.65,.18,0,-.08)
- }else if(g.mode==='packing'){
-  const departure=Math.max(0,(t-g.packStart/1000-1.85)/.75)**2
-  view(w/2-128*u,h*.64-92*u,u,-.34,.2,-400*u)
-  house(r,2,h/u)
-  view(w/2+36*u+departure*w,h*.64+60*u-departure*h*.32,.68*u,.5,.18,0,-.09)
- }else{
-  const s=Math.min(w/455,h/535)
-  const yaw=angle?.yaw??(.51+.23*sin(t*.68)),pitch=angle?.pitch??(.18+.08*cos(t*.73))
-  // Orbit about the team's centre, keeping both ends on screen.
-  const space=frame?.space??h*.33
-  const scale=Math.min(s,space/(166+392*Math.max(.16,Math.abs(sin(yaw)*sin(pitch)))))
-  view(w/2,(frame?.center??h*.45)+sin(t*2)*5,scale,yaw,pitch,0,-.1)
-  for(let i=0;i<3;i++)r.origin[i]+=15*r.axes[i*3+1]-78*r.axes[i*3]
- }
- if(!angle)for(let i=0;i<22;i++){
-  const distance=(i*23+t*94)%235
-  const radius=(1-distance/250)*(i%3+1.4)
-  r.ball(i%2?gold:white,-119-distance,34+sin(i*13+t)*17,cos(i*31)*25,radius)
- }
- sleigh(r,t)
- return []
+ r.density=d
+ const f=Math.min(w*.92,h*.81)
+ // Work in CSS pixels for the HUD and supersample the projection only.
+ if(g.mode==='room')return bedroom(r,g,t,w,h,f)
+ return flightDeck(r,g,t,w,h,f,angle,frame)
 }
 let layer,context,buffer,renderer
 export function paintScene(c,g,t,w,h,angle){
- const d=Math.min(2,Math.sqrt(1900000/(w*h)))
+ const d=Math.min(1.6,Math.sqrt(1152000/(w*h)))
  const width=Math.ceil(w*d),height=Math.ceil(h*d)
  if(!layer){
   layer=document.createElement('canvas')
@@ -297,8 +288,8 @@ export function paintScene(c,g,t,w,h,angle){
   const bottom=document.getElementById('launch').getBoundingClientRect().top
   frame={center:(top+bottom)/2,space:Math.max(80,bottom-top-10)}
  }
- const labels=renderScene(renderer,g,t,w,h,d,angle,frame)
+ const hud=renderScene(renderer,g,t,w,h,d,angle,frame)
  context.putImageData(buffer,0,0)
  c.drawImage(layer,0,0,width/d,height/d)
- return labels
+ return hud
 }

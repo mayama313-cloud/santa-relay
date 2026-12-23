@@ -81,12 +81,12 @@ async function check(browser,mobile){
  }
  async function lock(){
   await chooseGift()
-  await hint('flight')
+  await hint('flight3D')
   // The initial frame is green for less than 100 ms. Wait for a full pass.
   await page.waitForTimeout(400)
   await page.waitForFunction(()=>{
    const canvas=document.querySelector('canvas')
-   const pixels=canvas.getContext('2d').getImageData(Math.floor(canvas.width*.29),Math.floor(canvas.height*.31),1,Math.ceil(canvas.height*.16)).data
+   const pixels=canvas.getContext('2d').getImageData(Math.floor(canvas.width*.5),Math.floor(canvas.height*.4),1,1).data
    for(let i=0;i<pixels.length;i+=4)
     if(pixels[i]===99&&pixels[i+1]===255&&pixels[i+2]===200)return true
    return false
@@ -103,7 +103,12 @@ async function check(browser,mobile){
   page.on('request',r=>{if(r.method()==='POST')posts.push(r.url())})
   await page.goto(preview?url+'?preview='+(mobile?'seikin':'hikakin'):url)
   await page.waitForSelector('#world b')
+  assert.equal(await page.getAttribute('#view3','aria-pressed'),'true')
   await shot('title')
+  await click('view2')
+  assert.equal(await page.getAttribute('#view2','aria-pressed'),'true')
+  await shot('title-2d')
+  await click('view3')
   await click('title')
   await page.waitForFunction(()=>document.querySelector('#bgm').currentTime>0)
   assert.ok(await page.isVisible('#title'))
@@ -159,7 +164,7 @@ async function check(browser,mobile){
   await click('again')
   await click('skip')
   await chooseGift()
-  await hint('flight')
+  await hint('flight3D')
   assert.equal(await page.isVisible('#creator'),false)
   await shot('flight')
   await page.waitForSelector('#result:visible',{timeout:8500})
@@ -199,13 +204,13 @@ async function check(browser,mobile){
   await page.waitForFunction(()=>document.querySelector('#score').textContent.startsWith('1'),null,{timeout:3500})
   await hold(false)
   await shot('delivery')
-  await hint('returnWalk')
+  await hint('return3D')
   await shot('return')
   while(await page.isVisible('#hint')){
-   const moving=(await page.innerText('#hint'))===strings.returnWalk
+   const moving=(await page.innerText('#hint'))===strings.return3D
    if(moving)await hold(true)
    await page.waitForFunction(({moving,walk})=>document.querySelector('#play').hidden||
-    (document.querySelector('#hint').textContent===walk)!==moving,{moving,walk:strings.returnWalk},{timeout:3500})
+    (document.querySelector('#hint').textContent===walk)!==moving,{moving,walk:strings.return3D},{timeout:3500})
    if(moving)await hold(false)
   }
   if(preview){
