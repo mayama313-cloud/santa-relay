@@ -172,6 +172,49 @@ function runaway(r,t,w,h,f,gear){
  deer(r,90,4*sin(t*12),t*16,gear)
  deer(r,198,6*cos(t*12),t*16+1,gear)
 }
+// レベルが上がるほどソリの装飾が増える
+function decorate(r,rim,t,level){
+ if(level<2)return
+ const lights=level>=7?[red,0xff8a2a,gold,0x3fe08a,0x4fb4ff,0xb47aff]:[red,gold,0x3fe08a]
+ const beat=Math.floor(t*3)
+ const star=(x,y,z,s,color)=>{
+  for(let i=0;i<5;i++){
+   const a=i*PI*2/5,b=(i+2)*PI*2/5
+   r.rod(color,s*.14,x+sin(a)*s,y-cos(a)*s,z,x+sin(b)*s,y-cos(b)*s,z)
+  }
+  r.ball(white,x,y,z,s*.25)
+ }
+ // Lv2: 電飾
+ for(let i=-7;i<=7;i++)r.ball(lights[(i+7+beat)%lights.length],i*11,rim-2+2*cos(i*PI),-78,2.1)
+ // Lv3: 鈴とリボン
+ if(level>=3)for(const s of [-1,1]){
+  r.ball(gold,s*34,rim+4,-77,4)
+  r.ball(ink,s*34,rim+6,-73,1)
+  r.rod(red,1.5,s*34,rim,-77,s*29,rim-5,-77)
+  r.rod(red,1.5,s*34,rim,-77,s*39,rim-5,-77)
+ }
+ // Lv4: 宝石
+ if(level>=4){
+  r.box(gold,0,rim+29,-80,104,2,3)
+  for(let i=-3;i<=3;i++)r.ball([0x4fd8ff,0xff5fa8,0x58f0a0][(i+3)%3],i*14,rim+29,-77,3,3,2)
+ }
+ // Lv5: 星のエンブレム
+ if(level>=5)star(0,rim-9,-76,8,gold)
+ // Lv6: 舞う星屑
+ if(level>=6)for(let i=0;i<8;i++){
+  const side=i%2?1:-1,p=(t*.25+i/8)%1
+  star(side*(34+8*sin(t+i)),rim-8-p*65,-105,1+3*sin(p*PI),i%3?gold:white)
+ }
+ // Lv7: 王冠と黄金の手すり
+ if(level>=7){
+  for(const s of [-1,1])r.rod(0xffe27a,2.5,s*56,rim-17,-84,s*56,rim-17,-12)
+  r.box(0xffd23f,0,rim-22,-76,18,4,3)
+  for(const x of [-8,0,8]){
+   r.rod(0xffd23f,1.6,x,rim-23,-76,x*1.2,rim-(x?30:34),-76)
+   r.ball(x?0x4fd8ff:red,x*1.2,rim-(x?31:35),-76,2.2)
+  }
+ }
+}
 function flightDeck(r,g,t,w,h,f,angle,frame){
  const fly=g.mode==='fly',packing=g.mode==='packing'
  const a=fly&&g.locked?Math.max(0,(g.progress-g.locked)/(1-g.locked))**3:0
@@ -244,6 +287,7 @@ function flightDeck(r,g,t,w,h,f,angle,frame){
   r.box(gold,side*60,rim-11,-48,9,4,78)
   r.ball(gold,side*60,rim-12,-85,6)
  }
+ decorate(r,rim,t,g.level||1)
  hands(r,grip,lift,-63,false,g.skin)
  return hud
 }

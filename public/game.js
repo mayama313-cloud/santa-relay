@@ -2,8 +2,9 @@
 import {rewards,required,outfit,showChoices} from './skins.js'
 import {duration,goals,stage,rank,pick,failure,flight,fly,walk,beginTrip,viewMovement,roomLayout} from './rules.js'
 import {household,guests} from './letters.js'
+import {total,addDelivery,levelOf,showLevel} from './level.js'
 const $=id=>document.getElementById(id)
-const g={mode:'title',weather:1,three:true}
+const g={mode:'title',weather:1,three:true,level:levelOf(total())}
 const wardrobe=$('wardrobe')
 let preferences={}
 try{preferences=outfit(JSON.parse(localStorage.santaSkins||'{}'),Infinity)}catch{}
@@ -67,6 +68,7 @@ async function language(){
  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=d[el.dataset.t])
  if(g.mode==='result')result()
  if(g.mode==='letter')renderLetter()
+ showLevel(lang,g.mode==='result'&&g.level>run.startLevel)
  display()
 }
 $('lang').onclick=()=>{localStorage.lang=lang=lang==='ja'?'en':'ja';return language()}
@@ -277,7 +279,7 @@ function start(){
  if(!r.token||r.confirmed===r.score)queue.splice(i,1)
  }
  audio??=new AudioContext();audio.resume()
- run={score:0,confirmed:0}
+ run={score:0,confirmed:0,startLevel:g.level}
  g.weather=pick(6);g.item=pick(4)
  reason=null;g.missIndex=null
  g.packStart=performance.now()
@@ -287,7 +289,7 @@ function start(){
 }
 $('skip').onclick=()=>{if(g.mode==='packing')nextHouse()}
 $('start').onclick=$('again').onclick=start
-$('home').onclick=()=>{run=null;g.weather=1;screen('title');syncMusic();refresh()}
+$('home').onclick=()=>{run=null;showLevel(lang);g.weather=1;screen('title');syncMusic();refresh()}
 function result(){
  const i=rank(run.score)
  $('copy').textContent=d.copy
@@ -316,7 +318,7 @@ function finish(index){
  run.resultStart=performance.now()
  $('resultControls').inert=true
  $('result').scrollTop=0
- screen('result');result();revealResult(run.resultStart)
+ screen('result');result();showLevel(lang,g.level>run.startLevel);revealResult(run.resultStart)
  if(rank(run.score)>=2)$('rank').animate([{transform:'scale(.5)'},{transform:'scale(1.2)'},{}],{delay:900,duration:560})
  refresh()
 }
@@ -418,6 +420,11 @@ function tick(now,dt,forward,side){
   g.child++;beginTrip(g);chime(659)
  }else{
  run.score++
+ if(!preview){
+  const level=levelOf(addDelivery())
+  if(level>g.level)setTimeout(()=>chime(1319),150)
+  g.level=level
+ }
  if(!preview){save();flush()}
  chime(988)
  g.delivered=now+420;g.moving=false;g.awake=false;held=false
